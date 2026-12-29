@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: c23c4f820e84c52274154a21733ebd28c757ee3b
+          ref: a43486f3e3bab00da0ebfabb700b4de6d088ae60
       - run: npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
       - name: Render the live room in Chromium
         env:
