@@ -44,6 +44,7 @@
     <a class="skip" href="#work">Skip to experience</a>
     <canvas id="view" aria-hidden="true"></canvas>
     <div class="wash" aria-hidden="true"></div>
+    <div class="reading-progress" aria-hidden="true"></div>
 
     <header class="bar">
       <a class="mark" href="#top">Nimmi Pawar</a>
@@ -54,8 +55,10 @@
 
     <main>
       <section class="hero" id="top">
+        <div class="scene-poster" aria-hidden="true"></div>
         <div class="copy">
           <h1>Nimmi <br />Pawar</h1>
+          <p class="role">Medical scribe <span aria-hidden="true">·</span> Clinical data <span aria-hidden="true">·</span> AI quality review</p>
           <p class="intro">
             I trained as a homeopathic physician. Now I write up patient visits as they happen, and check the AI’s
             work before it reaches the record.
@@ -167,12 +170,15 @@
           <h2>Need careful eyes on your records?</h2>
           <p>Write to me about scribing, clinical data or quality review.</p>
           <p class="acts"><a class="key mail" href="mailto:nimmipawar01@gmail.com" data-wave>nimmipawar01@gmail.com</a
-            ><button class="key light" id="copy" type="button" data-email="nimmipawar01@gmail.com" aria-live="polite" hidden>Copy email</button></p>
+            ><button class="key light" id="copy" type="button" data-email="nimmipawar01@gmail.com" hidden>Copy email</button></p>
+          <p id="copy-status" class="sr-only" role="status"></p>
           <a href="#top">Back to the top</a>
         </div>
       </section>
     </main>
-    <script src="vendor/three.min.js"></script>
+    <script defer src="js/interface.js"></script>
+    <script defer src="vendor/three.min.js"></script>
     <script type="module" src="js/home.js"></script>
   </body>
 </html>
+
