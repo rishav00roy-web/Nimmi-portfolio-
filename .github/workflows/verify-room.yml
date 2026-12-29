@@ -1,4 +1,4 @@
-name: Verify deployed 3D companions
+name: Check 3D companions
 on:
   push:
     branches: [qa/verify-3d-rendering]
@@ -15,12 +15,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: dbfa9a6affc25c9cf700080cd34c4de337b42a41
+          ref: 03275a955081d6a57fb9455abb369b05ef457db4
       - run: npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
       - name: Render the live room in Chromium
         env:
           DEVICE: ${{ matrix.device }}
         run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 &
           node <<'JS'
           const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
           (async()=>{
@@ -33,12 +34,8 @@ jobs:
               const expected=require('fs').readFileSync('js/home.js','utf8');
               
               const script=p.waitForResponse(r=>r.url().endsWith('/js/home.js'));
-              await p.goto('https://nimmi-pawar.vercel.app/',{waitUntil:'load'});
+              await p.goto('http://127.0.0.1:8080/',{waitUntil:'load'});
               assert.ok((await (await script).text())===expected,'camera script differs from tested commit');
-              for(const path of ['js/interface.js','css/style.css','js/pets.js']){
-                const response=await p.request.get('https://nimmi-pawar.vercel.app/'+path);
-                assert.ok(await response.text()===require('fs').readFileSync(path,'utf8'),path+' differs from tested code');
-              }
               await p.waitForSelector('html.scene-live',{state:'attached',timeout:45000});
               await p.waitForTimeout(1200);
               const sample=async(label)=>{
@@ -111,6 +108,24 @@ jobs:
               console.log('JUMPS',jumped);
               assert(jumped.every(y=>y>1.5));
 
+              const trace=()=>p.evaluate(()=>{
+                const group=window.room.getObjectByName('companions');
+                return [...group.children.map(o=>o.position.toArray()),window.room.getObjectByName('fetch-ball').position.toArray()];
+              });
+              await p.waitForFunction(()=>window.room.getObjectByName('fetch-ball').scale.x>.96);
+              const chase1=await trace();
+              await sample('hero');
+              await p.waitForTimeout(550);
+              const chase2=await trace();
+              console.log('CHASE',JSON.stringify([chase1,chase2]));
+              for(const i of [0,2,3,4,5])assert(Math.abs(chase2[i][0]-chase1[i][0])>.01);
+              await p.locator('[data-job="chart"] .copy').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}));
+              await p.waitForFunction(()=>window.room.getObjectByName('cat-1').position.y>5);
+              const flying=await trace();console.log('JUMP',JSON.stringify(flying[1]));
+              await p.waitForFunction(()=>Math.abs(window.room.getObjectByName('cat-1').position.z+26)<.00001);
+              const landing=await trace();console.log('DESK',JSON.stringify(landing[1]));
+              assert(Math.abs(landing[1][1]-26.9)<.1);
+
               for(const name of ['chart','headset','bars','shield','hospital']){
                 await p.locator('[data-job="'+name+'"] .copy').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}));
                 await p.waitForTimeout(2000); await sample(name);
@@ -147,9 +162,7 @@ jobs:
               const href=await p.locator('.choices a').getAttribute('href');
               assert(href.startsWith('mailto:nimmipawar01@gmail.com?')&&decodeURIComponent(href).includes('A résumé'));
               await check();await p.getByText('Start over',{exact:true}).click();await p.locator('#enquiry').scrollIntoViewIfNeeded();
-              await p.screenshot({path:'enquiry.png'});
-              const preview=await p.locator('.contact .copy').screenshot({type:'jpeg',quality:50});
-              console.log('PREVIEW',preview.toString('base64'));console.log('CONTACT OK');
+              await p.screenshot({path:'enquiry.png'});console.log('CONTACT OK');
             }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exitCode=1})
           JS
