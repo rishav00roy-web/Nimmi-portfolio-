@@ -88,8 +88,9 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
     const w = root.clientWidth;
     const h = canvas.clientHeight;
     if (stage.failed || !w || !h) return;
-    if (w === stage.W && h === stage.H && drawnAt === ratio) return;
-    Object.assign(stage, { W: w, H: h, tall: w / h < 0.95 });
+    const tall = window.portfolioReading.compact.matches;
+    if (tall === stage.tall && w === stage.W && h === stage.H && drawnAt === ratio) return;
+    Object.assign(stage, { W: w, H: h, tall });
     drawnAt = ratio;
     gl.setPixelRatio(ratio);
     gl.setSize(w, h, false);

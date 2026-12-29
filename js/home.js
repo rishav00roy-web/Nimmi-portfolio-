@@ -41,12 +41,15 @@ function direct({ scene, cam, weak }) {
   if (weak) sun.shadow.mapSize.set(512, 512);
   stage.ready([nimmi.root]);
 
-  const sections = $$('[data-scene]');
-  const jobs = $$('[data-job]');
+  const reading = window.portfolioReading;
   let waving = false;
   for (const button of $$('[data-wave]')) {
-    button.addEventListener('pointerenter', () => (waving = true));
-    button.addEventListener('pointerleave', () => (waving = false));
+    const wave = () => { waving = true; };
+    const rest = () => { waving = false; };
+    button.addEventListener('pointerenter', wave);
+    button.addEventListener('pointerleave', rest);
+    button.addEventListener('focus', wave);
+    button.addEventListener('blur', rest);
   }
 
   // tap her and she hops
@@ -60,26 +63,10 @@ function direct({ scene, cam, weak }) {
     if (Math.hypot(x * cam.aspect, y) < 0.36) hopAt = performance.now() / 1000;
   });
 
-  /** 0 in the hero, 1 in the work, 2 in about, 3 in contact, and everything between. */
-  function progress() {
-    return sections.reduce((sum, el) => {
-      const k = clamp((stage.H - el.getBoundingClientRect().top) / stage.H);
-      return sum + (still ? Math.round(k) : k);
-    }, 0);
-  }
-  function currentJob() {
-    const line = stage.tall ? stage.H * 0.7 : stage.H * 0.5;
-    const hit = jobs.find((el) => {
-      const r = el.getBoundingClientRect();
-      return r.top < line && r.bottom > line;
-    });
-    return hit?.dataset.job;
-  }
-
   const from = new T.Vector3();
   const at = new T.Vector3();
   const v = new T.Vector3();
-  let where = progress();
+  let where = reading.progress;
   let landed = true;
 
   function placeCamera(t) {
@@ -89,8 +76,8 @@ function direct({ scene, cam, weak }) {
     const num = (key) => mix(a[key], b[key], k);
     from.set(...a.from).lerp(v.set(...b.from), k);
     at.set(...a.at).lerp(v.set(...b.at), k);
-    from.x += pointer.lx * 6 + Math.sin(t * 0.3);
-    from.y += -pointer.ly * 3;
+    from.x += pointer.lx * 3.5 + Math.sin(t * 0.3) * .45;
+    from.y += -pointer.ly * 2;
     const pull = stage.tall ? num('pull') : cam.aspect < 1.35 ? 1.18 : 1;
     cam.position.copy(from).sub(at).multiplyScalar(pull).add(at);
     cam.fov = num('fov');
@@ -108,7 +95,7 @@ function direct({ scene, cam, weak }) {
     if (inAir) nimmi.pose = 'jump';
     else {
       if (!landed) nimmi.land();
-      if (sat === 0) nimmi.pose = where > 1.5 || waving || t % 9 < 4 ? 'wave' : 'stand';
+      if (sat === 0) nimmi.pose = waving || t % 12 < 2.4 ? 'wave' : 'stand';
       else nimmi.pose = where < 1.5 && !job ? 'type' : 'listen';
     }
     landed = !inAir;
@@ -119,7 +106,7 @@ function direct({ scene, cam, weak }) {
       landed = false;
     }
     if (sat === 1 && job) nimmi.look(0.62, -0.5);
-    else nimmi.look(pointer.x * 0.6, -pointer.y * 0.6);
+    else nimmi.look(pointer.lx * 0.55, -pointer.ly * 0.55);
   }
 
   loop((now, dt) => {
@@ -127,14 +114,14 @@ function direct({ scene, cam, weak }) {
     try {
       const t = still ? 1 : now / 1000;
       easePointer(still ? 0 : dt);
-      where = mix(where, progress(), follow(7, dt));
-      const job = where > 0.8 && where < 1.6 ? currentJob() : null;
+      where = mix(where, reading.progress, follow(8, dt));
+      const job = reading.job;
       placeNimmi(t, job);
       nimmi.update(t, still ? 1 : dt);
-      showJob(job, follow(9, dt), t);
+      showJob(job, follow(12, dt), t);
       placeCamera(t);
       stage.render(dt);
-      root.classList.add('lit', 'scene-live');
+      if (!root.classList.contains('scene-live')) root.classList.add('lit', 'scene-live');
     } catch (error) {
       console.warn('The 3D room stopped; using a still view.', error);
       goFlat();
