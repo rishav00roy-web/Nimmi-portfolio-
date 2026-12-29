@@ -67,6 +67,7 @@ function direct({ scene, cam, weak }) {
   const at = new T.Vector3();
   const v = new T.Vector3();
   let where = reading.progress;
+  let wideProp = 0;
   let landed = true;
 
   function placeCamera(t) {
@@ -78,7 +79,9 @@ function direct({ scene, cam, weak }) {
     at.set(...a.at).lerp(v.set(...b.at), k);
     from.x += pointer.lx * 3.5 + Math.sin(t * 0.3) * .45;
     from.y += -pointer.ly * 2;
-    const pull = stage.tall ? num('pull') : cam.aspect < 1.35 ? 1.18 : 1;
+    // Keep the full rotating shield and hospital in frame on narrow phones.
+    const extraPull = Math.max(0, 0.64 / cam.aspect - 1) * wideProp;
+    const pull = stage.tall ? num('pull') * (1 + extraPull) : cam.aspect < 1.35 ? 1.18 : 1;
     cam.position.copy(from).sub(at).multiplyScalar(pull).add(at);
     cam.fov = num('fov');
     cam.lookAt(at);
@@ -119,6 +122,8 @@ function direct({ scene, cam, weak }) {
       placeNimmi(t, job);
       nimmi.update(t, still ? 1 : dt);
       showJob(job, follow(12, dt), t);
+      const wide = job === 'shield' || job === 'hospital';
+      wideProp = mix(wideProp, wide ? 1 : 0, follow(12, dt));
       placeCamera(t);
       stage.render(dt);
       if (!root.classList.contains('scene-live')) root.classList.add('lit', 'scene-live');
