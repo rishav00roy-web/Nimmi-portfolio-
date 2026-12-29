@@ -4,22 +4,22 @@ import { clamp, ease, follow, mix } from './util.js';
 const T = window.THREE;
 const cream = '#fff3da', ink = '#2d1930';
 const coats = [
-  // species, coat, markings, collar, x and z relative to Nimmi
-  ['dog', '#efb961', '#b86b32', '#b73560', -24, 3],
+  // species, coat, markings, collar, x and z relative to Nimmi, then muzzle and nose for the Labradors
+  ['dog', '#ecc98a', '#d3a05c', '#b73560', -24, 3, '#f7e2b8', ink], // yellow Lab
   ['cat', '#afa6be', '#655775', '#704591', -11.5, 10],
   ['cat', '#ffae57', '#c3692d', '#207665', 0, 17],
-  ['dog', '#d89a6c', '#6a392a', '#5363ab', 12, 9],
+  ['dog', '#80502f', '#5f3721', '#6f86d6', 12, 9, '#9c6a45', '#2b1512'], // chocolate Lab
   ['cat', '#ead2b9', '#825341', '#b33666', 24, 3],
 ];
 
-function companion([kind, coat, mark, collar, x, z], index, fur) {
+function companion([kind, coat, mark, collar, x, z, muzzle = cream, nose], index, fur) {
   const dog = kind === 'dog';
   const root = new T.Group();
   root.name = kind + '-' + index;
   const shape = fill => sculpt(fill, fur, 1, 1);
   const body = shape(set => {
     box(set, -3, 3, 1, 7, -3, 2, coat);
-    box(set, -2, 2, 2, 6, 3, 3, cream);
+    box(set, -2, 2, 2, 6, 3, 3, muzzle);
     for (const s of [-1, 1]) {
       box(set, s*4, s*4, 0, 3, -3, 0, mark);
     }
@@ -30,8 +30,9 @@ function companion([kind, coat, mark, collar, x, z], index, fur) {
     box(set, -5, 5, 0, 7, -4, 3, coat);
     for (const s of [-1, 1]) {
       if (dog) {
-        box(set, s*5-1, s*5+1, 2, 7, -2, 3, mark);
-        box(set, s*6-1, s*6+1, 0, 5, 0, 2, mark);
+        // short ears that fold down close to the head
+        box(set, Math.min(s*5, s*6), Math.max(s*5, s*6), 3, 7, -1, 2, mark);
+        set(s*6, 2, 1, mark);
       } else {
         box(set, s*4-1, s*4+1, 8, 9, 0, 2, coat);
         set(s*5, 10, 1, mark);
@@ -41,11 +42,11 @@ function companion([kind, coat, mark, collar, x, z], index, fur) {
       box(set, s*3, s*3, 3, 4, 4, 4, ink);
       set(s*4, 2, 4, '#ea9289');
     }
-    box(set, -2, 2, 0, 2, 4, dog ? 5 : 4, cream);
+    box(set, -2, 2, 0, 2, 4, dog ? 6 : 4, muzzle);
     if (dog) {
-      box(set, -1, 1, 2, 2, 6, 6, ink);
-      set(0, 1, 6, ink);
-      set(0, 0, 6, '#ef707f');
+      box(set, -1, 1, 2, 2, 7, 7, nose);
+      set(0, 1, 7, nose);
+      set(0, 0, 7, '#ef707f');
     } else {
       set(0, 2, 5, '#a64759');
       set(0, 7, 3, mark);
@@ -53,15 +54,20 @@ function companion([kind, coat, mark, collar, x, z], index, fur) {
   });
   head.position.set(0, 8, 1);
   const tail = shape(set => {
-    box(set, -1, 0, 0, 7, -1, 0, coat);
-    box(set, -1, 0, 8, 10, -1, 0, dog ? cream : mark);
+    if (dog) {
+      box(set, -1, 1, 0, 5, -1, 1, coat); // thick at the base, like an otter's
+      box(set, -1, 0, 6, 8, -1, 0, coat);
+    } else {
+      box(set, -1, 0, 0, 7, -1, 0, coat);
+      box(set, -1, 0, 8, 10, -1, 0, mark);
+    }
   });
   const side = x < 0 ? -1 : 1;
   tail.position.set(side*3, 2, -3);
-  const paws = [-2, 2].map(x => shape(set => box(set, x-1, x+1, 0, 1, 2, 4, cream)));
+  const paws = [-2, 2].map(x => shape(set => box(set, x-1, x+1, 0, 1, 2, 4, muzzle)));
   root.position.set(x, .85, z);
   root.add(body, head, tail, ...paws);
-  return {root, body, paws, head, tail, x, z, side, dog, size: dog ? .86 : index === 2 ? .63 : .56};
+  return {root, body, paws, head, tail, x, z, side, dog, size: dog ? .92 : index === 2 ? .63 : .56};
 }
 
 // Only gather around her when she is standing in front of the desk.

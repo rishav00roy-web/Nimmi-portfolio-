@@ -1,6 +1,6 @@
 /* Turns the scroll position into camera and acting. She starts in front of the desk,
    hops into her chair for the work, and hops back out to say goodbye. */
-import { $, $$, clamp, ease, easePointer, follow, mix, pointer, span, still } from './util.js';
+import { $, $$, clamp, ease, easePointer, follow, mix, pointer, still } from './util.js';
 import { createStage, goFlat, loop } from './stage.js';
 import { createRoom } from './room.js';
 import { createNimmi } from './nimmi.js';
@@ -33,6 +33,22 @@ else {
     console.warn('The 3D room could not start; using a still view.', error);
     goFlat();
   }
+}
+
+// Until the visitor scrolls, a link such as /#contact still decides where the page rests.
+let steered = false;
+for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown'])
+  addEventListener(type, () => { steered = true; }, { once: true, passive: true });
+
+/** Show the room. The page gets taller, so keep whatever the visitor was reading where it was. */
+function openRoom() {
+  const linked = !steered && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  const line = innerHeight * 0.4;
+  const reading = scrollY > 8 && $$('main .copy > *').find((el) => el.getBoundingClientRect().bottom > line);
+  const before = reading && reading.getBoundingClientRect().top;
+  root.classList.add('lit', 'scene-live');
+  if (linked) linked.scrollIntoView({ behavior: 'instant' });
+  else if (reading) scrollBy({ top: reading.getBoundingClientRect().top - before, behavior: 'instant' });
 }
 
 function direct({ scene, cam, weak }) {
@@ -99,9 +115,11 @@ function direct({ scene, cam, weak }) {
     cam.setViewOffset(W, H, tall ? mix(-.045, .09, gathering) * W : -num('sx') * W, tall ? num('sy') * H : 0, W, H);
   }
 
-  function placeNimmi(t, job) {
-    // 0 standing, 1 seated
-    const sat = where < 1.5 ? span(where, 0.2, 0.8) : 1 - span(where, 2.25, 0.85 + 2);
+  let sat = 0; // 0 standing, 1 seated
+  function placeNimmi(t, dt, job) {
+    // Scrolling starts the hop, time finishes it, so she never hangs in the air when the page stops.
+    const seated = where > 0.5 && where < 2.5;
+    sat = clamp(sat + (seated ? dt : -dt) / 0.7);
     const inAir = sat > 0 && sat < 1;
     const k = ease(sat);
     nimmi.root.position.set(mix(STAND[0], SEAT[0], k), Math.sin(sat * Math.PI) * 34, mix(STAND[2], SEAT[2], k));
@@ -129,13 +147,13 @@ function direct({ scene, cam, weak }) {
       easePointer(still ? 0 : dt);
       where = mix(where, reading.progress, follow(8, dt));
       const job = reading.job;
-      placeNimmi(t, job);
+      placeNimmi(t, dt, job);
       gathering = pets.update(t, dt, where, nimmi, hopAt);
       nimmi.update(t, still ? 1 : dt);
       showJob(job, follow(12, dt), t);
       placeCamera(t);
       stage.render(dt);
-      if (!root.classList.contains('scene-live')) root.classList.add('lit', 'scene-live');
+      if (!root.classList.contains('scene-live')) openRoom();
     } catch (error) {
       console.warn('The 3D room stopped; using a still view.', error);
       goFlat();

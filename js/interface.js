@@ -56,8 +56,11 @@
         entry.target.classList.add('arrived');
         observer.unobserve(entry.target);
       });
-    }, { threshold: .15 });
-    document.querySelectorAll('.job .copy, .about .copy, .contact .copy').forEach(el => observer.observe(el));
+    }, { rootMargin: '0px 0px -6% 0px' });
+    document.querySelectorAll('.job .copy, .about .copy, .contact .copy').forEach(el => {
+      el.classList.add('arriving');
+      observer.observe(el);
+    });
   }
   const copy = document.querySelector('#copy');
   const status = document.querySelector('#copy-status');
