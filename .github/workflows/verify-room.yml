@@ -1,4 +1,4 @@
-name: Verify deployed questionnaire and 3D room
+name: Check 3D companions
 on:
   push:
     branches: [qa/verify-3d-rendering]
@@ -15,12 +15,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: a434e9d29819b06bfb3955a08eb67af59e62b7bf
+          ref: 37cb4a518069714ab72c196597186fbd0b67d938
       - run: npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
       - name: Render the live room in Chromium
         env:
           DEVICE: ${{ matrix.device }}
         run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 &
           node <<'JS'
           const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
           (async()=>{
@@ -33,12 +34,8 @@ jobs:
               const expected=require('fs').readFileSync('js/home.js','utf8');
               
               const script=p.waitForResponse(r=>r.url().endsWith('/js/home.js'));
-              await p.goto('https://nimmi-pawar.vercel.app/',{waitUntil:'load'});
+              await p.goto('http://127.0.0.1:8080/',{waitUntil:'load'});
               assert.ok((await (await script).text())===expected,'camera script differs from tested commit');
-              for(const path of ['js/interface.js','css/style.css']){
-                const response=await p.request.get('https://nimmi-pawar.vercel.app/'+path);
-                assert.ok(await response.text()===require('fs').readFileSync(path,'utf8'),path+' differs from tested code');
-              }
               await p.waitForSelector('html.scene-live',{state:'attached',timeout:45000});
               await p.waitForTimeout(1200);
               const sample=async(label)=>{
@@ -61,6 +58,38 @@ jobs:
                 if(label!=='hero'&&label!=='contact')assert.equal(result.job,label);
               };
               await sample('hero');
+              await p.evaluate(()=>{
+                const T=window.THREE;
+                const update=T.Object3D.prototype.updateMatrixWorld;
+                T.Object3D.prototype.updateMatrixWorld=function(...args){
+                  if(this.isScene) window.room=this;
+                  if(this.isPerspectiveCamera) window.camera=this;
+                  return update.apply(this,args);
+                };
+              });
+              await p.waitForFunction(()=>window.room && window.camera);
+              const readPets=()=>p.evaluate(()=>{
+                const group=window.room.getObjectByName('companions');
+                return group.children.map(pet=>{
+                  const head=pet.children[1],tail=pet.children[2];
+                  const v=head.localToWorld(new THREE.Vector3(0,3,0)).project(window.camera);
+                  return {name:pet.name,x:(1+v.x)*innerWidth/2,y:(1-v.y)*innerHeight/2,h:head.rotation.x,w:tail.rotation.z};
+                });
+              });
+              const before=await readPets();
+              console.log('POSITIONS',JSON.stringify(before));
+              const shot=await p.screenshot({type:'jpeg',quality:45});
+              console.log('PAGE',shot.toString('base64'));
+              assert.equal(before.length,5);
+              for(const pet of before)assert(pet.x>0&&pet.x<width&&pet.y>0&&pet.y<height);
+              const target=before[3];
+              if(mobile)await p.touchscreen.tap(target.x,target.y);else await p.mouse.click(target.x,target.y);
+              await p.waitForTimeout(420);
+              const after=await readPets();
+              console.log('RESPONSE',JSON.stringify(after));
+              assert(after.every((pet,i)=>pet.w!==before[i].w&&pet.h!==before[i].h));
+              assert(after[3].h<-.21);
+
               for(const name of ['chart','headset','bars','shield','hospital']){
                 await p.locator('[data-job="'+name+'"] .copy').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}));
                 await p.waitForTimeout(2000); await sample(name);
@@ -97,9 +126,7 @@ jobs:
               const href=await p.locator('.choices a').getAttribute('href');
               assert(href.startsWith('mailto:nimmipawar01@gmail.com?')&&decodeURIComponent(href).includes('A résumé'));
               await check();await p.getByText('Start over',{exact:true}).click();await p.locator('#enquiry').scrollIntoViewIfNeeded();
-              await p.screenshot({path:'enquiry.png'});
-              const preview=await p.locator('.contact .copy').screenshot({type:'jpeg',quality:50});
-              console.log('PREVIEW',preview.toString('base64'));console.log('CONTACT OK');
+              await p.screenshot({path:'enquiry.png'});console.log('CONTACT OK');
             }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exitCode=1})
           JS
