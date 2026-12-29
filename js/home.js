@@ -4,6 +4,7 @@ import { $, $$, clamp, ease, easePointer, follow, mix, pointer, span, still } fr
 import { createStage, goFlat, loop } from './stage.js';
 import { createRoom } from './room.js';
 import { createNimmi } from './nimmi.js';
+import { createPets } from './pets.js';
 import { createJobs } from './jobs.js';
 
 const T = window.THREE;
@@ -38,6 +39,8 @@ function direct({ scene, cam, weak }) {
   const nimmi = createNimmi();
   const showJob = createJobs(scene);
   scene.add(nimmi.root);
+  const pets = createPets(scene, STAND);
+  let gathering = 0;
   if (weak) sun.shadow.mapSize.set(512, 512);
   stage.ready([nimmi.root]);
 
@@ -57,6 +60,7 @@ function direct({ scene, cam, weak }) {
   const head = new T.Vector3();
   addEventListener('pointerdown', (e) => {
     if (still || e.target.closest('a, button')) return;
+    if (pets.tap(e.clientX / stage.W * 2 - 1, 1 - e.clientY / stage.H * 2, cam, performance.now() / 1000)) return;
     head.set(0, 30, 0).applyMatrix4(nimmi.root.matrixWorld).project(cam);
     const x = (e.clientX / stage.W) * 2 - 1 - head.x;
     const y = 1 - (e.clientY / stage.H) * 2 - head.y;
@@ -86,7 +90,7 @@ function direct({ scene, cam, weak }) {
     cam.fov = num('fov');
     cam.lookAt(at);
     const { W, H, tall } = stage;
-    cam.setViewOffset(W, H, tall ? 0 : -num('sx') * W, tall ? num('sy') * H : 0, W, H);
+    cam.setViewOffset(W, H, tall ? .11 * W * gathering : -num('sx') * W, tall ? num('sy') * H : 0, W, H);
   }
 
   function placeNimmi(t, job) {
@@ -120,6 +124,7 @@ function direct({ scene, cam, weak }) {
       where = mix(where, reading.progress, follow(8, dt));
       const job = reading.job;
       placeNimmi(t, job);
+      gathering = pets.update(t, dt, where, nimmi, hopAt);
       nimmi.update(t, still ? 1 : dt);
       showJob(job, follow(12, dt), t);
       const wide = job === 'shield' || job === 'hospital';
