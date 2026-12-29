@@ -71,7 +71,6 @@ function direct({ scene, cam, weak }) {
   const at = new T.Vector3();
   const v = new T.Vector3();
   let where = reading.progress;
-  let wideProp = 0;
   let landed = true;
 
   function placeCamera(t) {
@@ -83,8 +82,8 @@ function direct({ scene, cam, weak }) {
     at.set(...a.at).lerp(v.set(...b.at), k);
     from.x += pointer.lx * 3.5 + Math.sin(t * 0.3) * .45;
     from.y += -pointer.ly * 2;
-    // Keep the full rotating shield and hospital in frame on narrow phones.
-    const extraPull = Math.max(0, 0.64 / cam.aspect - 1) * wideProp;
+    // Include the kitten to the left of the laptop and the prop on the right.
+    const extraPull = Math.max(0, .72 / cam.aspect - 1) * (1 - gathering);
     const pull = stage.tall ? num('pull') * (1 + extraPull) : mix(
       cam.aspect < 1.35 ? 1.18 : 1,
       Math.max(1.12, 1.62 / cam.aspect),
@@ -94,7 +93,7 @@ function direct({ scene, cam, weak }) {
     cam.fov = num('fov');
     cam.lookAt(at);
     const { W, H, tall } = stage;
-    cam.setViewOffset(W, H, tall ? .09 * W * gathering : -num('sx') * W, tall ? num('sy') * H : 0, W, H);
+    cam.setViewOffset(W, H, tall ? mix(-.045, .09, gathering) * W : -num('sx') * W, tall ? num('sy') * H : 0, W, H);
   }
 
   function placeNimmi(t, job) {
@@ -131,8 +130,6 @@ function direct({ scene, cam, weak }) {
       gathering = pets.update(t, dt, where, nimmi, hopAt);
       nimmi.update(t, still ? 1 : dt);
       showJob(job, follow(12, dt), t);
-      const wide = job === 'shield' || job === 'hospital';
-      wideProp = mix(wideProp, wide ? 1 : 0, follow(12, dt));
       placeCamera(t);
       stage.render(dt);
       if (!root.classList.contains('scene-live')) root.classList.add('lit', 'scene-live');
