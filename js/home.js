@@ -22,6 +22,18 @@ const SEAT = [0, 0, 3];
 const stage = createStage();
 if (stage) direct(stage);
 
+const copy = $('#copy');
+copy.hidden = !navigator.clipboard;
+copy.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(copy.dataset.email);
+    copy.textContent = 'Copied';
+  } catch {
+    copy.textContent = 'Copy failed';
+  }
+  setTimeout(() => (copy.textContent = 'Copy email'), 2000);
+});
+
 function direct({ scene, cam, weak }) {
   scene.background = new T.Color('#dccbf2');
   const { sun } = createRoom(scene);
@@ -37,6 +49,29 @@ function direct({ scene, cam, weak }) {
   for (const button of $$('[data-wave]')) {
     button.addEventListener('pointerenter', () => (waving = true));
     button.addEventListener('pointerleave', () => (waving = false));
+  }
+
+  // tap her and she hops
+  let hopAt = -9;
+  const head = new T.Vector3();
+  addEventListener('pointerdown', (e) => {
+    if (still || e.target.closest('a, button')) return;
+    head.set(0, 30, 0).applyMatrix4(nimmi.root.matrixWorld).project(cam);
+    const x = (e.clientX / stage.W) * 2 - 1 - head.x;
+    const y = 1 - (e.clientY / stage.H) * 2 - head.y;
+    if (Math.hypot(x * cam.aspect, y) < 0.36) hopAt = performance.now() / 1000;
+  });
+
+  // the menu marks where you are
+  const links = $$('.bar nav a');
+  const bar = $('.bar');
+  function markMenu() {
+    const here = where < 0.5 ? null : sections[Math.min(2, Math.round(where) - 1)].id;
+    bar.classList.toggle('on', where > 0.35);
+    for (const a of links) {
+      if (a.hash === `#${here}`) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
   }
 
   /** 0 in the hero, 1 in the work, 2 in about, 3 in contact, and everything between. */
@@ -91,6 +126,12 @@ function direct({ scene, cam, weak }) {
       else nimmi.pose = where < 1.5 && !job ? 'type' : 'listen';
     }
     landed = !inAir;
+    const hop = (t - hopAt) / 0.6;
+    if (!inAir && hop > 0 && hop < 1) {
+      nimmi.root.position.y += Math.sin(hop * Math.PI) * 11;
+      if (sat === 0) nimmi.pose = 'jump';
+      landed = false;
+    }
     if (sat === 1 && job) nimmi.look(0.62, -0.5);
     else nimmi.look(pointer.x * 0.6, -pointer.y * 0.6);
   }
@@ -104,6 +145,7 @@ function direct({ scene, cam, weak }) {
     nimmi.update(t, still ? 1 : dt);
     showJob(job, follow(9, dt), t);
     placeCamera(t);
+    markMenu();
     stage.render(dt);
     root.classList.add('lit');
   });

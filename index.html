@@ -9,6 +9,13 @@
       content="Nimmi Pawar is a homeopathic physician working in medical scribing, clinical data and insurance quality control."
     />
     <meta name="theme-color" content="#e6daf6" />
+    <link rel="canonical" href="https://nimmi-pawar.vercel.app/" />
+    <meta property="og:url" content="https://nimmi-pawar.vercel.app/" />
+    <meta property="og:image" content="https://nimmi-pawar.vercel.app/img/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A blocky 3D Nimmi in a white coat, waving in a lilac consulting room" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Nimmi Pawar | Medical scribe and homeopathic physician" />
     <meta property="og:description" content="Medical scribing, clinical data and insurance quality control." />
@@ -16,6 +23,19 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' rx='1.6' fill='%235b2f87'/%3E%3Cpath fill='%23fff' d='M3 1.5h2V3h1.5v2H5v1.5H3V5H1.5V3H3z'/%3E%3C/svg%3E"
     />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Nimmi Pawar",
+        "url": "https://nimmi-pawar.vercel.app/",
+        "image": "https://nimmi-pawar.vercel.app/img/nimmi.webp",
+        "jobTitle": "Medical Scribe",
+        "worksFor": { "@type": "Organization", "name": "OnPoint" },
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "Maharashtra University of Health Sciences" },
+        "knowsLanguage": ["English", "Marathi", "Hindi"]
+      }
+    </script>
     <link rel="preload" href="fonts/Melodrama-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/supreme.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/style.css" />
@@ -25,9 +45,12 @@
     <canvas id="view" aria-hidden="true"></canvas>
     <div class="wash" aria-hidden="true"></div>
 
-    <nav class="bar" aria-label="Main">
-      <a href="#work">Experience</a><a href="#about">About</a><a href="#contact">Contact</a>
-    </nav>
+    <header class="bar">
+      <a class="mark" href="#top">Nimmi Pawar</a>
+      <nav aria-label="Main">
+        <a href="#work">Experience</a><a href="#about">About</a><a href="#contact">Contact</a>
+      </nav>
+    </header>
 
     <main>
       <section class="hero" id="top">
@@ -143,7 +166,8 @@
         <div class="copy">
           <h2>Need careful eyes on your records?</h2>
           <p>Write to me about scribing, clinical data or quality review.</p>
-          <p class="acts"><a class="key mail" href="mailto:nimmipawar01@gmail.com" data-wave>nimmipawar01@gmail.com</a></p>
+          <p class="acts"><a class="key mail" href="mailto:nimmipawar01@gmail.com" data-wave>nimmipawar01@gmail.com</a
+            ><button class="key light" id="copy" type="button" data-email="nimmipawar01@gmail.com" aria-live="polite" hidden>Copy email</button></p>
           <a href="#top">Back to the top</a>
         </div>
       </section>

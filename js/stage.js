@@ -94,15 +94,15 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
 
   /** Call once the scene is built. */
   stage.ready = (people = []) => {
+    gl.shadowMap.autoUpdate = false; // shadows are redrawn every other frame
+    simplify(scene);
     if (!weak) return;
     gl.shadowMap.type = T.BasicShadowMap;
-    gl.shadowMap.autoUpdate = false;
     people.forEach((p) => p.traverse((o) => (o.receiveShadow = false)));
-    simplify(scene);
   };
 
   stage.render = (seconds) => {
-    if (weak && frames++ % 6 === 0) gl.shadowMap.needsUpdate = true;
+    if (frames++ % (weak ? 6 : 2) === 0) gl.shadowMap.needsUpdate = true;
     gl.render(scene, cam);
     // give up some sharpness before giving up smoothness: aim for 30 frames a second
     if (seconds > 0.25 || locked) return; // over a quarter of a second means a hidden window, not a slow one

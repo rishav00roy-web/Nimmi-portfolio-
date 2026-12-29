@@ -1,5 +1,5 @@
 /* Her consulting room in the morning: desk, window, remedy shelf and an eye chart. */
-import { box, flat, rnd, sculpt, slab } from './voxel.js';
+import { bake, box, flat, rnd, sculpt, slab } from './voxel.js';
 import { createBook, createChair, createMug, createPlant, thrown } from './props.js';
 
 const T = window.THREE;
@@ -176,7 +176,9 @@ export function createRoom(scene) {
   plant.scale.setScalar(1.25);
   const chair = createChair();
   chair.position.set(0, 0, 3);
-  scene.add(floor, wall, skirting, createDesk(), createWindow(), createShelf(), createChart(), createRug(), plant, chair);
+  const things = new T.Group();
+  things.add(createDesk(), createWindow(), createShelf(), createChart(), createRug(), plant, chair, skirting);
+  scene.add(floor, wall, bake(things));
 
   const sun = new T.DirectionalLight('#fff1dd', 2.3);
   sun.position.set(70, 120, 130);

@@ -276,3 +276,37 @@ export function fuse(group, material) {
   g.setIndex(index);
   return new T.Mesh(g, material);
 }
+
+/**
+ * Everything in `group` that never moves becomes one mesh, colours baked into its corners.
+ * A hundred small draws turn into one. Pictures (materials with a map) are left alone.
+ */
+export function bake(group) {
+  group.updateMatrixWorld(true);
+  const pos = [];
+  const nor = [];
+  const col = [];
+  const idx = [];
+  const done = [];
+  group.traverse((o) => {
+    const m = o.material;
+    if (!o.isMesh || !m.isMeshStandardMaterial || m.map) return;
+    const g = o.geometry.clone().applyMatrix4(o.matrixWorld);
+    const first = pos.length / 3;
+    const { position, normal, color } = g.attributes;
+    for (let i = 0; i < position.count; i++) {
+      pos.push(position.getX(i), position.getY(i), position.getZ(i));
+      nor.push(normal.getX(i), normal.getY(i), normal.getZ(i));
+      if (m.vertexColors) col.push(color.getX(i), color.getY(i), color.getZ(i));
+      else col.push(m.color.r, m.color.g, m.color.b);
+    }
+    if (g.index) for (const i of g.index.array) idx.push(i + first);
+    else for (let i = 0; i < position.count; i++) idx.push(i + first);
+    done.push(o);
+  });
+  done.forEach((o) => o.removeFromParent());
+  const mesh = new T.Mesh(shape(pos, nor, col, idx), new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }));
+  mesh.castShadow = mesh.receiveShadow = true;
+  group.add(mesh);
+  return group;
+}

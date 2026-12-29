@@ -182,7 +182,7 @@ export function createPerson(parts, beat = 0) {
       return extra;
     }
     if (pose === 'hello' || pose === 'wave') {
-      extra.armR[2] = Math.sin(t * 8) * 0.24;
+      extra.armR[2] = Math.sin(t * 8) * 0.34;
       extra.head[2] = Math.sin(t * 2) * 0.03;
     } else if (pose === 'listen') {
       extra.head = [Math.sin(t * 0.8) * 0.02, Math.sin(t * 0.5) * 0.06, 0];

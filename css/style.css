@@ -98,6 +98,11 @@ a {
   width: 100%;
   height: 100vh;
   height: 100lvh;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.lit #view {
+  opacity: 1;
 }
 .flat3 #view {
   display: none;
@@ -106,18 +111,27 @@ a {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, rgb(230 218 246 / 0.96) 0 30%, rgb(230 218 246 / 0.84) 39%, rgb(230 218 246 / 0) 52%);
+  background: linear-gradient(90deg, rgb(230 218 246 / 0.96) 0%, rgb(230 218 246 / 0.96) 26%, rgb(230 218 246 / 0.9) 32%, rgb(230 218 246 / 0.74) 37%, rgb(230 218 246 / 0.48) 42%, rgb(230 218 246 / 0.22) 47%, rgb(230 218 246 / 0.07) 51%, rgb(230 218 246 / 0) 55%);
   pointer-events: none;
 }
 
 .bar {
-  position: absolute;
+  position: fixed;
   inset: 0 0 auto;
   z-index: 10;
   display: flex;
-  justify-content: flex-end;
-  gap: clamp(18px, 2.6vw, 40px);
-  padding: 16px var(--gut);
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px var(--gut);
+  transition: background-color 0.25s ease;
+}
+.bar.on {
+  background: rgb(247 241 254 / 0.94);
+}
+.bar nav {
+  display: flex;
+  gap: clamp(16px, 2.6vw, 40px);
+  margin-left: auto;
 }
 .bar a {
   display: inline-flex;
@@ -126,9 +140,25 @@ a {
   font-weight: 700;
   text-decoration: none;
 }
-.bar a:hover {
+.bar nav a:hover,
+.bar nav a[aria-current] {
   text-decoration: underline;
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.4em;
+}
+.bar nav a[aria-current] {
+  text-decoration-color: var(--gold);
+}
+/* her name joins the menu once the big one has scrolled away */
+.mark {
+  font: 700 26px/1 var(--display);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease;
+}
+.bar.on .mark {
+  opacity: 1;
+  visibility: visible;
 }
 
 /* the same chunky keys as the night desk */
@@ -159,6 +189,12 @@ a {
   background: #fff;
   box-shadow: 0 var(--drop) 0 #b9a0d6;
   color: var(--ink);
+}
+button.key {
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 .key:hover {
   --drop: 4px;
@@ -201,6 +237,11 @@ section {
   align-items: center;
   min-height: 94vh;
   min-height: 94svh;
+}
+.work > h2 + .job {
+  align-items: flex-start;
+  min-height: 72vh;
+  padding-top: 5vh;
 }
 .job .copy {
   gap: 10px;
@@ -276,15 +317,18 @@ dd {
   .hero .copy {
     gap: 16px;
   }
-  .bar {
+  .bar:not(.on) {
     background: linear-gradient(rgb(230 218 246 / 0.95) 40%, rgb(230 218 246 / 0));
-    padding-bottom: 28px;
+  }
+  .bar {
+    padding-block: 8px;
   }
   .work > h2 {
     padding-block: 60vh 20px;
   }
   .work > h2 + .job {
     min-height: 0;
+    padding-top: 0;
   }
   .job {
     align-items: flex-end;
@@ -305,11 +349,24 @@ dd {
     padding-bottom: 28px;
   }
 }
+@media (max-width: 480px) {
+  .mark {
+    font-size: 22px;
+  }
+}
+@media (max-width: 350px) {
+  .bar .mark {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .key {
+  .key,
+  .bar,
+  .mark,
+  #view {
     transition: none;
   }
 }

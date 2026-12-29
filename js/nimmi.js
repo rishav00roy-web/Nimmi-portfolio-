@@ -56,7 +56,6 @@ function head() {
           const side = Math.abs(x) === 6;
           if (side && Math.abs(z) === 5) return null;
           if (y === 0 && (side || Math.abs(z) === 5)) return null;
-          if (z === 5 && y === 3 && Math.abs(x) >= 4) return C.blush;
           return y === 0 ? C.skinDeep : C.skinLit;
         });
         set(0, 4, 6, '#d39a72');
@@ -66,6 +65,13 @@ function head() {
     ),
     hairdo(),
   );
+  const glow = new T.MeshBasicMaterial({ color: C.blush, transparent: true, opacity: 0.5, depthWrite: false });
+  for (const s of [-1, 1]) {
+    const cheek = new T.Mesh(new T.CircleGeometry(U * 1.25, 32), glow);
+    cheek.scale.y = 0.68;
+    cheek.position.set(s * 4.1 * U, 3.3 * U, 5.55 * U);
+    g.add(cheek);
+  }
   const eyes = addEyes(g);
   const ink = flat('#17100f');
   for (const s of [-1, 1]) {
