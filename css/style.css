@@ -527,7 +527,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-o
 @media (max-width: 760px), (max-aspect-ratio: 95/100) {
   .scene-live .work > h2 { padding-top: 54svh; }
   .scene-live .scene-poster { position: absolute; }
-  .scene-live .hero { padding-top: 72px; }
+  .scene-live .hero { padding-top: 55vh; padding-top: 55lvh; }
   .scene-live .hero .copy { background: linear-gradient(transparent, var(--wall) 32%); }
   .hero .intro { font-size: clamp(17px, 4.5vw, 20px); }
   .hero h1 { font-size: clamp(58px, min(20vw, 11svh), 116px); }
@@ -604,7 +604,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-o
   .socials > :is(:hover,:focus-visible) { transform:translateY(-8px); }
 }
 @media (max-width:760px),(max-aspect-ratio:95/100) {
-  .scene-live .contact { padding-top:52svh; }
+  .scene-live .contact { padding-top: 55vh; padding-top: 55lvh; }
   #enquiry { padding:12px; }
 }
 
