@@ -1,7 +1,7 @@
 /* Nimmi, in blocks: long side-parted hair with brown ends, gold hoops, a white coat, black boots. */
-import { box, flat, rnd, sculpt, slab } from './voxel.js';
+import { box, flat, pick, sculpt, slab } from './voxel.js';
 import { ring } from './props.js';
-import { addEyes, cloth, createPerson, hair, mouths, skin, U } from './person.js';
+import { addEyes, cloth, createPerson, hair, skin, U } from './person.js';
 
 const T = window.THREE;
 const C = {
@@ -15,7 +15,6 @@ const C = {
   trousers: '#4b2c70',
   lips: '#b8344a',
 };
-const pick = (list, x, y, z) => list[Math.floor(rnd(x, y, z) * list.length)];
 
 function hairdo() {
   const tone = (x, y, z) =>
@@ -84,23 +83,19 @@ function head() {
     hoop.position.set(s * 6.5 * U, 0.6 * U, 6.75 * U);
     g.add(brow, tail, hoop);
   }
-  const { mouth, smile } = mouths(C.lips);
-  // a rounder grin than the shared one
+  // two mouths, one shown at a time: an open grin and a soft closed smile
   const half = (radius, colour, z) => {
     const m = new T.Mesh(new T.CircleGeometry(radius, 32, Math.PI, Math.PI), flat(colour));
     m.scale.y = 0.72;
     m.position.set(0, 2.5 * U, 5.55 * U + z);
     return m;
   };
-  // and a softer closed smile
   const curve = new T.Mesh(new T.TorusGeometry(U * 1.7, 0.42, 10, 32, Math.PI * 0.6), flat(C.lips));
   curve.rotation.z = Math.PI * 1.2;
   curve.scale.y = 0.8;
   curve.position.set(0, 3.1 * U, 5.55 * U);
-  mouth.clear();
-  mouth.add(curve);
-  smile.clear();
-  smile.add(half(U * 1.75, C.lips, 0), half(U * 1.42, '#6b1f2a', 0.06), slab(U * 2.5, U * 0.36, 0.1, flat('#fffaf4'), 0, 2.26 * U, 5.55 * U + 0.1));
+  const mouth = new T.Group().add(curve);
+  const smile = new T.Group().add(half(U * 1.75, C.lips, 0), half(U * 1.42, '#6b1f2a', 0.06), slab(U * 2.5, U * 0.36, 0.1, flat('#fffaf4'), 0, 2.26 * U, 5.55 * U + 0.1));
   g.add(mouth, smile);
   return { g, eyes, mouth, smile };
 }

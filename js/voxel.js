@@ -1,231 +1,68 @@
-/* Modelling tools: draw with cubes, get one smooth mesh out. */
+/* Modelling tools: draw with cubes, get one mesh out. The heavy maths is Rust (see rust/), compiled to wasm/shapes.wasm. */
 const T = window.THREE;
 
+const { instance } = await WebAssembly.instantiateStreaming(fetch(new URL('../wasm/shapes.wasm', import.meta.url)));
+const shapes = instance.exports;
+
+/** A steady random number from 0 to 1 for each spot. `speckle` in rust/src/mesh.rs is the same. */
 export const rnd = (x, y, z) => {
   const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
   return n - Math.floor(n);
 };
+/** Picks a colour for a cube, the same one every time. */
+export const pick = (list, x, y, z) => list[Math.floor(rnd(x, y, z) * list.length)];
 
-/* the six sides of a cube: which way each faces, and the two directions along it */
-const FACES = [
-  [
-    [1, 0, 0],
-    [0, 1, 0],
-    [0, 0, 1],
-  ],
-  [
-    [-1, 0, 0],
-    [0, 0, 1],
-    [0, 1, 0],
-  ],
-  [
-    [0, 1, 0],
-    [0, 0, 1],
-    [1, 0, 0],
-  ],
-  [
-    [0, -1, 0],
-    [1, 0, 0],
-    [0, 0, 1],
-  ],
-  [
-    [0, 0, 1],
-    [1, 0, 0],
-    [0, 1, 0],
-  ],
-  [
-    [0, 0, -1],
-    [0, 1, 0],
-    [1, 0, 0],
-  ],
-];
 let fine = true;
 /** Keep plain cubes, for machines that draw without a graphics chip. Call before building anything. */
 export const keepBlocky = () => (fine = false);
 
 /**
- * Cubes in, one soft shape out: every face is cut in four, then the corners are relaxed `soft` times.
- * 0 keeps hard cubes, 4 rounds the edges like a vinyl toy, 10 and up turns stair-steps into curves.
+ * Cubes in, one soft shape out. `fill` is given a function that sets the colour at x, y, z; no colour removes the cube.
+ * `soft` is how often the corners are relaxed: 0 keeps hard cubes, 4 rounds the edges like a vinyl toy,
+ * 10 and up turns stair-steps into curves.
  */
 export function sculpt(fill, material, size = 1, soft = material.userData.soft ?? 4) {
-  const cubes = new Map();
+  const cells = [];
+  const colours = new Map(); // each colour and its place in the palette
   fill((x, y, z, c) => {
-    const key = `${x},${y},${z}`;
-    if (c) cubes.set(key, [x, y, z, c]);
-    else cubes.delete(key);
+    if (c && !colours.has(c)) colours.set(c, colours.size);
+    cells.push(x, y, z, c ? colours.get(c) : -1);
   });
-  const mesh = new T.Mesh(fine && soft ? relaxed(cubes, size, soft) : blocky(cubes, size), material);
+  const palette = [...colours.keys()].flatMap((c) => new T.Color(c).toArray());
+  // wasm memory can move when it grows, so each view is made right after its address is known
+  const view = (Kind, address, length) => new Kind(shapes.memory.buffer, address, length);
+  const cellsAt = shapes.cells(cells.length / 4);
+  view(Int32Array, cellsAt, cells.length).set(cells);
+  const paletteAt = shapes.palette(colours.size);
+  view(Float64Array, paletteAt, palette.length).set(palette);
+
+  const faces = shapes.sculpt(size, fine ? soft : 0);
+  const corners = faces * 4;
+  const triples = (address) => view(Float32Array, address, corners * 3).slice();
+  const Index = corners > 65535 ? Uint32Array : Uint16Array;
+  const mesh = new T.Mesh(
+    shape(
+      triples(shapes.positions()),
+      triples(shapes.normals()),
+      triples(shapes.colours()),
+      Index.from(view(Uint32Array, shapes.triangles(), faces * 6)),
+    ),
+    material,
+  );
   mesh.castShadow = mesh.receiveShadow = true;
   return mesh;
 }
 
-/** Two shades count as one material when they are this close; those blend, others keep a crisp line. */
-const ALIKE = 0.13;
-const QUARTERS = [
-  [-1, -1],
-  [0, -1],
-  [0, 0],
-  [-1, 0],
-];
-
-function relaxed(cubes, size, soft) {
-  const has = (x, y, z) => cubes.has(`${x},${y},${z}`);
-  const points = []; // x, y, z of every shared corner
-  const links = []; // which corners each one is joined to
-  const shades = []; // the colours that meet there
-  const known = new Map();
-  const corner = (x, y, z) => {
-    const key = ((x + 512) * 1024 + y + 512) * 1024 + z + 512; // small whole numbers look up fastest; good to 255 cubes each way
-    let i = known.get(key);
-    if (i === undefined) {
-      i = points.length / 3;
-      known.set(key, i);
-      points.push(x / 2, y / 2, z / 2);
-      links.push([]);
-      shades.push([]);
-    }
-    return i;
-  };
-  const quads = [];
-  const ink = new T.Color();
-  for (const [x, y, z, c] of cubes.values()) {
-    ink.set(c);
-    const shade = [Math.sqrt(ink.r), Math.sqrt(ink.g), Math.sqrt(ink.b)];
-    for (const [n, u, v] of FACES) {
-      if (has(x + n[0], y + n[1], z + n[2])) continue;
-      const along = (a, p, s, t) => 2 * p + n[a] + u[a] * s + v[a] * t;
-      const at = (s, t) => corner(along(0, x, s, t), along(1, y, s, t), along(2, z, s, t));
-      for (const [s, t] of QUARTERS) {
-        const quad = [at(s, t), at(s + 1, t), at(s + 1, t + 1), at(s, t + 1)];
-        quad.forEach((i, k) => {
-          for (const j of [quad[(k + 1) % 4], quad[(k + 3) % 4]]) if (!links[i].includes(j)) links[i].push(j);
-          shades[i].push(shade);
-        });
-        quads.push([quad, shade]);
-      }
-    }
-  }
-
-  // relax inwards, then push most of the way back so nothing gets thin
-  const now = Float64Array.from(points);
-  const before = new Float64Array(now.length);
-  const move = (amount) => {
-    before.set(now);
-    for (let i = 0; i < links.length; i++) {
-      const near = links[i];
-      let x = 0;
-      let y = 0;
-      let z = 0;
-      for (const j of near) {
-        x += before[j * 3];
-        y += before[j * 3 + 1];
-        z += before[j * 3 + 2];
-      }
-      const b = i * 3;
-      now[b] += (x / near.length - before[b]) * amount;
-      now[b + 1] += (y / near.length - before[b + 1]) * amount;
-      now[b + 2] += (z / near.length - before[b + 2]) * amount;
-    }
-  };
-  for (let i = 0; i < soft; i++) {
-    move(0.6);
-    move(-0.5);
-  }
-
-  // one smooth normal per corner
-  const normals = new Float64Array(now.length);
-  for (const [[a, b, c, d]] of quads) {
-    const ux = now[c * 3] - now[a * 3];
-    const uy = now[c * 3 + 1] - now[a * 3 + 1];
-    const uz = now[c * 3 + 2] - now[a * 3 + 2];
-    const vx = now[d * 3] - now[b * 3];
-    const vy = now[d * 3 + 1] - now[b * 3 + 1];
-    const vz = now[d * 3 + 2] - now[b * 3 + 2];
-    for (const i of [a, b, c, d]) {
-      normals[i * 3] += uy * vz - uz * vy;
-      normals[i * 3 + 1] += uz * vx - ux * vz;
-      normals[i * 3 + 2] += ux * vy - uy * vx;
-    }
-  }
-
-  const pos = [];
-  const nor = [];
-  const col = [];
-  const idx = [];
-  quads.forEach(([q, shade], face) => {
-    for (const i of q) {
-      pos.push(now[i * 3] * size, now[i * 3 + 1] * size, now[i * 3 + 2] * size);
-      const length = Math.hypot(normals[i * 3], normals[i * 3 + 1], normals[i * 3 + 2]) || 1;
-      nor.push(normals[i * 3] / length, normals[i * 3 + 1] / length, normals[i * 3 + 2] / length);
-      let [red, green, blue, count] = [0, 0, 0, 0];
-      for (const o of shades[i]) {
-        if (
-          Math.abs(o[0] - shade[0]) >= ALIKE ||
-          Math.abs(o[1] - shade[1]) >= ALIKE ||
-          Math.abs(o[2] - shade[2]) >= ALIKE
-        )
-          continue;
-        red += o[0];
-        green += o[1];
-        blue += o[2];
-        count++;
-      }
-      col.push((red / count) ** 2, (green / count) ** 2, (blue / count) ** 2);
-    }
-    const b = face * 4;
-    idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
-  });
-  return shape(pos, nor, col, idx);
-}
-
-function shape(pos, nor, col, idx) {
+/** A geometry from finished lists of numbers. */
+function shape(positions, normals, colours, triangles) {
   const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
-  g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
-  g.setIndex(idx);
+  g.setAttribute('position', new T.BufferAttribute(positions, 3));
+  g.setAttribute('normal', new T.BufferAttribute(normals, 3));
+  g.setAttribute('color', new T.BufferAttribute(colours, 3));
+  g.setIndex(new T.BufferAttribute(triangles, 1));
   return g;
 }
 
-/** Plain cubes: hidden faces dropped, corners darkened where cubes meet. */
-function blocky(map, size) {
-  const key = (x, y, z) => x + ',' + y + ',' + z;
-  const has = (x, y, z) => (map.has(key(x, y, z)) ? 1 : 0);
-  const pos = [],
-    nor = [],
-    col = [],
-    idx = [],
-    k = new T.Color();
-  for (const [x, y, z, c] of map.values())
-    for (const [n, u, v] of FACES) {
-      if (has(x + n[0], y + n[1], z + n[2])) continue;
-      const b = pos.length / 3,
-        ao = [];
-      k.set(c);
-      const j = 0.94 + rnd(x, y, z) * 0.12;
-      for (const [s, t] of [
-        [-1, -1],
-        [1, -1],
-        [1, 1],
-        [-1, 1],
-      ]) {
-        const p = (i) => [x, y, z][i] + (n[i] + u[i] * s + v[i] * t) * 0.5;
-        pos.push(p(0) * size, p(1) * size, p(2) * size);
-        nor.push(...n);
-        const at = (a, d) =>
-          has(x + n[0] + u[0] * a + v[0] * d, y + n[1] + u[1] * a + v[1] * d, z + n[2] + u[2] * a + v[2] * d);
-        const s1 = at(s, 0),
-          s2 = at(0, t),
-          cn = at(s, t);
-        const o = s1 && s2 ? 0.5 : 1 - (s1 + s2 + cn) * 0.15;
-        ao.push(o);
-        col.push(k.r * j * o, k.g * j * o, k.b * j * o);
-      }
-      if (ao[0] + ao[2] > ao[1] + ao[3]) idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
-      else idx.push(b + 1, b + 2, b + 3, b + 1, b + 3, b);
-    }
-  return shape(pos, nor, col, idx);
-}
 export const box = (set, x0, x1, y0, y1, z0, z1, c) => {
   for (let x = x0; x <= x1; x++)
     for (let y = y0; y <= y1; y++)
@@ -234,7 +71,7 @@ export const box = (set, x0, x1, y0, y1, z0, z1, c) => {
 
 export const flat = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: 0.5, ...o });
 /** A box with soft edges. `round` is the radius, `steps` how many cuts each edge gets. */
-export function softBox(w, h, d, round = Math.min(w, h, d) * 0.22, steps = 1) {
+function softBox(w, h, d, round = Math.min(w, h, d) * 0.22, steps = 1) {
   if (!fine) return new T.BoxGeometry(w, h, d);
   const cuts = steps * 2 + 1;
   const g = new T.BoxGeometry(1, 1, 1, cuts, cuts, cuts);
@@ -257,55 +94,41 @@ export const slab = (w, h, d, m, x, y, z) => {
   return b;
 };
 
-/** Turns a group of slabs that share a material into a single mesh, so it costs one draw. */
-export function fuse(group, material) {
-  const position = [];
-  const normal = [];
-  const index = [];
-  for (const part of group.children) {
-    part.updateMatrix();
-    const g = part.geometry.clone().applyMatrix4(part.matrix);
-    const first = position.length / 3;
-    position.push(...g.attributes.position.array);
-    normal.push(...g.attributes.normal.array);
-    index.push(...Array.from(g.index.array, (i) => i + first));
-  }
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(position, 3));
-  g.setAttribute('normal', new T.Float32BufferAttribute(normal, 3));
-  g.setIndex(index);
-  return new T.Mesh(g, material);
-}
-
 /**
  * Everything in `group` that never moves becomes one mesh, colours baked into its corners.
  * A hundred small draws turn into one. Pictures (materials with a map) are left alone.
  */
 export function bake(group) {
   group.updateMatrixWorld(true);
-  const pos = [];
-  const nor = [];
-  const col = [];
-  const idx = [];
-  const done = [];
+  const parts = [];
   group.traverse((o) => {
-    const m = o.material;
-    if (!o.isMesh || !m.isMeshStandardMaterial || m.map) return;
-    const g = o.geometry.clone().applyMatrix4(o.matrixWorld);
-    const first = pos.length / 3;
-    const { position, normal, color } = g.attributes;
-    for (let i = 0; i < position.count; i++) {
-      pos.push(position.getX(i), position.getY(i), position.getZ(i));
-      nor.push(normal.getX(i), normal.getY(i), normal.getZ(i));
-      if (m.vertexColors) col.push(color.getX(i), color.getY(i), color.getZ(i));
-      else col.push(m.color.r, m.color.g, m.color.b);
-    }
-    if (g.index) for (const i of g.index.array) idx.push(i + first);
-    else for (let i = 0; i < position.count; i++) idx.push(i + first);
-    done.push(o);
+    if (o.isMesh && o.material.isMeshStandardMaterial && !o.material.map) parts.push(o);
   });
-  done.forEach((o) => o.removeFromParent());
-  const mesh = new T.Mesh(shape(pos, nor, col, idx), new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }));
+  const count = (list) => parts.reduce((sum, o) => sum + list(o.geometry).count, 0);
+  const order = (g) => g.index ?? g.attributes.position;
+  const corners = count((g) => g.attributes.position);
+  const positions = new Float32Array(corners * 3);
+  const normals = new Float32Array(corners * 3);
+  const colours = new Float32Array(corners * 3);
+  const triangles = new Uint32Array(count(order));
+  let corner = 0;
+  let next = 0;
+  for (const o of parts) {
+    const { material } = o;
+    const g = o.geometry.clone().applyMatrix4(o.matrixWorld);
+    const { position, normal, color } = g.attributes;
+    positions.set(position.array, corner * 3);
+    normals.set(normal.array, corner * 3);
+    if (material.vertexColors) colours.set(color.array, corner * 3);
+    else for (let i = 0; i < position.count; i++) material.color.toArray(colours, (corner + i) * 3);
+    for (let i = 0; i < order(g).count; i++) triangles[next++] = corner + (g.index ? g.index.array[i] : i);
+    corner += position.count;
+    o.removeFromParent();
+  }
+  const mesh = new T.Mesh(
+    shape(positions, normals, colours, triangles),
+    new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
+  );
   mesh.castShadow = mesh.receiveShadow = true;
   group.add(mesh);
   return group;

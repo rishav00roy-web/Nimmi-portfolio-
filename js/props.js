@@ -1,14 +1,12 @@
-/* Things in the room that came over from the night desk: pots, books, mug, chair, plant. */
-import { box, flat, rnd, sculpt, slab } from './voxel.js';
+/* Things in the room: pots, books, mug, chair, plant. */
+import { box, flat, pick, sculpt } from './voxel.js';
 import { clamp } from './util.js';
 
 const T = window.THREE;
 const matte = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
 const satin = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.05 });
 
-const pick = (list, x, y, z) => list[Math.floor(rnd(x, y, z) * list.length)];
-
-export const gloss = (color, options = {}) => flat(color, { roughness: 0.35, ...options });
+const gloss = (color, options = {}) => flat(color, { roughness: 0.35, ...options });
 
 /** Something round, as if thrown on a wheel. `outline` lists [radius, height] from the bottom up. */
 export function thrown(outline, material) {
@@ -143,7 +141,7 @@ export function createChair() {
       // the back: narrow at the waist, wide at the shoulders, a headrest on top
       for (let y = 20; y <= 50; y++) {
         const half = y < 24 ? 8 : y < 30 ? 8 : y < 41 ? 10 : y < 43 ? 7 : 6;
-        const back = -10 - Math.floor((y - 20) / 6); // it leans back, clear of his hair
+        const back = -10 - Math.floor((y - 20) / 6); // it leans back, clear of her hair
         for (let x = -half; x <= half; x++) {
           const ax = Math.abs(x);
           const slot = y > 40 && y < 43 && ax > 2 && ax < 6;
@@ -190,7 +188,7 @@ export function createChair() {
   return chair;
 }
 
-/** A big leafy plant in a coral pot. */
+/** A big leafy plant in a purple pot. */
 export function createPlant() {
   const greens = ['#2f8a5f', '#3fa473', '#277050'].map((c) => new T.Color(c));
   const vein = new T.Color('#6fd49a');

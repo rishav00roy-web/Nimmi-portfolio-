@@ -1,10 +1,11 @@
-/* Magilio Regular by Prioritype. Personal-use demo supplied for Nimmi's personal portfolio.
-   Licence: ../licenses/Magilio-demo.txt. Do not reuse this face for commercial projects. */
+/* Order: fonts, tokens, base, room, menu, keys, sections, still view (no 3D), phones, motion.
+   `.scene-live` on <html> means the 3D room is running. Without it the page is a plain, complete still view. */
+
+/* Magilio Regular by Prioritype is a personal-use demo. Licence: ../licenses/Magilio-demo.txt */
 @font-face {
   font-family: 'Magilio';
   src: url(../fonts/magilio-demo.otf) format('opentype');
   font-weight: 400;
-  font-style: normal;
   font-display: swap;
 }
 @font-face {
@@ -19,6 +20,7 @@
   font-weight: 100 800;
   font-display: swap;
 }
+
 :root {
   --wall: #e6daf6;
   --paper: #f7f1fe;
@@ -26,20 +28,32 @@
   --soft: #59406f;
   --plum: #5b2f87;
   --plum-edge: #3a1b5a;
+  --lilac-edge: #b9a0d6;
   --gold: #f2b84b;
+  /* from the pets' coats and collars */
+  --peach: #ffdeca;
+  --mint: #c9ece1;
+  --pine: #19564e;
+  --berry: #812e55;
   --gut: clamp(20px, 5vw, 84px);
   --out: cubic-bezier(0.23, 1, 0.32, 1);
   --display: 'Magilio', 'Melodrama', Didot, 'Bodoni 72', serif;
 }
+
+/* ---------- base ---------- */
 * {
   box-sizing: border-box;
   margin: 0;
+}
+[hidden] {
+  display: none !important;
 }
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
 body {
+  isolation: isolate;
   background: var(--wall);
   color: var(--ink);
   font: 500 clamp(17px, 0.35vw + 13px, 21px) / 1.55 'Supreme', system-ui, sans-serif;
@@ -78,13 +92,30 @@ a {
   color: inherit;
   text-underline-offset: 0.2em;
 }
+:where(a, button) {
+  scroll-margin-block: 88px 24px;
+}
 :focus-visible {
   outline: 3px solid var(--plum);
   outline-offset: 4px;
   border-radius: 4px;
 }
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+}
 ::selection {
   background: var(--gold);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .skip {
   position: fixed;
@@ -99,7 +130,7 @@ a {
   top: 12px;
 }
 
-/* the 3D room, and a wash that keeps the words readable over it */
+/* ---------- the 3D room, and a wash that keeps the words readable over it ---------- */
 #view {
   position: fixed;
   inset: 0 0 auto;
@@ -109,7 +140,7 @@ a {
   height: 100vh;
   height: 100lvh;
   opacity: 0;
-  transition: opacity 0.8s ease;
+  transition: opacity 0.45s ease;
 }
 .lit #view {
   opacity: 1;
@@ -124,7 +155,36 @@ a {
   background: linear-gradient(90deg, rgb(230 218 246 / 0.96) 0%, rgb(230 218 246 / 0.96) 26%, rgb(230 218 246 / 0.9) 32%, rgb(230 218 246 / 0.74) 37%, rgb(230 218 246 / 0.48) 42%, rgb(230 218 246 / 0.22) 47%, rgb(230 218 246 / 0.07) 51%, rgb(230 218 246 / 0) 55%);
   pointer-events: none;
 }
+/* a picture of the room until the real one is ready */
+.scene-poster {
+  position: absolute;
+  right: var(--gut);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(46vw, 72vh);
+  aspect-ratio: 600 / 630;
+  border: 3px solid rgb(255 255 255 / 0.84);
+  border-radius: 26px;
+  background: #d7c4ef url('../img/share.jpg') no-repeat right center / 200% 100%;
+  box-shadow: 0 4px 0 var(--lilac-edge), 0 16px 40px rgb(59 28 90 / 0.08);
+  pointer-events: none;
+}
+.scene-live .scene-poster {
+  opacity: 0;
+  visibility: hidden;
+}
 
+/* ---------- menu ---------- */
+.reading-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 12;
+  background: var(--plum);
+  transform: scaleX(var(--read-progress, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
 .bar {
   position: fixed;
   inset: 0 0 auto;
@@ -137,6 +197,8 @@ a {
 }
 .bar.on {
   background: rgb(247 241 254 / 0.94);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgb(91 47 135 / 0.13);
 }
 .bar nav {
   display: flex;
@@ -146,9 +208,9 @@ a {
 .bar a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  min-width: 44px;
   justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -162,19 +224,18 @@ a {
   text-decoration-color: var(--gold);
 }
 /* her name joins the menu once the big one has scrolled away */
-.mark {
+.bar .mark {
   font: 400 26px/1.05 var(--display);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.25s ease;
 }
 .bar.on .mark {
-  font-weight: 400;
   opacity: 1;
   visibility: visible;
 }
 
-/* the same chunky keys as the night desk */
+/* ---------- chunky keys ---------- */
 .acts {
   display: flex;
   flex-wrap: wrap;
@@ -187,10 +248,12 @@ a {
   min-height: 52px;
   margin-bottom: 3px;
   padding: 0 24px;
+  border: 0;
   border-radius: 8px;
   background: var(--plum);
   box-shadow: 0 var(--drop) 0 var(--plum-edge);
   color: #fff;
+  font: inherit;
   font-weight: 700;
   text-decoration: none;
   transform: translateY(calc(3px - var(--drop)));
@@ -199,14 +262,11 @@ a {
     box-shadow 0.14s var(--out);
 }
 .key.light {
-  background: #fff;
-  box-shadow: 0 var(--drop) 0 #b9a0d6;
+  background: var(--peach);
+  box-shadow: 0 var(--drop) 0 #b97565;
   color: var(--ink);
 }
 button.key {
-  border: 0;
-  font: inherit;
-  font-weight: 700;
   cursor: pointer;
 }
 .key:hover {
@@ -216,9 +276,11 @@ button.key {
   --drop: 1px;
 }
 
+/* ---------- sections ---------- */
 section {
   position: relative;
   padding: 0 var(--gut);
+  scroll-margin-top: 72px;
 }
 .copy {
   display: grid;
@@ -226,6 +288,19 @@ section {
   justify-items: start;
   width: min(100%, clamp(320px, 36vw, 700px));
 }
+.copy,
+.copy > *,
+.key {
+  min-width: 0;
+  max-width: 100%;
+}
+.where {
+  font-weight: 700;
+}
+.when {
+  color: var(--soft);
+}
+
 .hero {
   display: flex;
   align-items: flex-end;
@@ -234,36 +309,59 @@ section {
   padding-bottom: clamp(28px, 7vh, 72px);
 }
 .hero .copy {
+  position: relative;
+  z-index: 1;
   gap: clamp(16px, 2.8vh, 28px);
 }
+.role {
+  margin-top: -4px;
+  color: var(--pine);
+  font-size: clamp(14px, 1.02vw, 18px);
+  font-weight: 700;
+  line-height: 1.45;
+}
+.role span {
+  padding-inline: 3px;
+  color: var(--berry);
+}
 .intro {
-  max-width: 25em;
   font-size: clamp(19px, 1.5vw, 27px);
   line-height: 1.4;
 }
 
 .work > h2 {
-  padding-top: 24vh;
+  padding-top: 17vh;
 }
 .job {
   display: flex;
   align-items: center;
-  min-height: 94vh;
-  min-height: 94svh;
+  min-height: 84svh;
+}
+.job:nth-of-type(even) {
+  --plum: var(--pine);
+}
+.job:nth-of-type(3) {
+  --plum: var(--berry);
 }
 .work > h2 + .job {
   align-items: flex-start;
-  min-height: 72vh;
+  min-height: 68svh;
   padding-top: 5vh;
 }
 .job .copy {
   gap: 8px;
+  padding-left: 16px;
+  border-left: 2px solid transparent;
 }
-.where {
-  font-weight: 700;
+.job.is-current .copy {
+  border-left-color: var(--plum);
 }
-.when {
-  color: var(--soft);
+.job .where {
+  color: var(--plum);
+}
+.job .when {
+  font-size: 0.95em;
+  font-variant-numeric: tabular-nums;
 }
 .job .what {
   margin-top: 8px;
@@ -283,13 +381,14 @@ section {
   height: auto;
   border: 3px solid #fff;
   border-radius: 18px;
-  box-shadow: 0 3px 0 #b9a0d6;
 }
 .portrait {
   width: min(232px, 60%);
+  box-shadow: 6px 6px var(--peach);
 }
 .grad {
   width: min(168px, 50%);
+  box-shadow: 6px 6px var(--mint);
 }
 dl {
   display: grid;
@@ -299,8 +398,32 @@ dt {
   font-weight: 750;
 }
 dd {
-  margin: 0;
   color: var(--soft);
+}
+
+.pets {
+  width: 100%;
+  max-width: 28rem;
+}
+.pets h3 {
+  color: var(--berry);
+}
+.pets p {
+  margin-top: 12px;
+}
+.pets svg {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  overflow: visible;
+}
+.pets a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--pine);
+  font-weight: 700;
+  text-underline-offset: 4px;
 }
 
 .contact {
@@ -310,66 +433,428 @@ dd {
   min-height: 100svh;
 }
 .contact .copy {
-  gap: 24px;
+  gap: 14px;
+}
+.contact .copy > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.contact .acts {
+  width: 100%;
 }
 .key.mail {
   overflow-wrap: anywhere;
 }
+#copy {
+  min-width: min(8em, 100%);
+  justify-content: center;
+}
 
-/* phones: the room stays on top, the words sit on paper below it */
+/* the five questions that draft an email */
+#enquiry {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid #5b2f8744;
+  border-radius: 12px;
+  background: var(--paper);
+}
+#enquiry progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: 6px 0 14px;
+  accent-color: var(--berry);
+}
+#enquiry h3 {
+  margin-bottom: 12px;
+  font-size: clamp(26px, 2.6vw, 40px);
+}
+.choices,
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#enquiry button,
+.socials a {
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid #5b2f8777;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--plum-edge);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+#enquiry button {
+  cursor: pointer;
+}
+#enquiry button:is(:hover, :focus-visible) {
+  background: var(--mint);
+}
+#enquiry > button {
+  margin-top: 6px;
+  border: none;
+  text-decoration: underline;
+}
+.socials a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  background: var(--paper);
+}
+.socials a:is(:hover, :focus-visible) {
+  background: var(--plum);
+  box-shadow: 0 4px var(--plum-edge), 0 8px #9167be, 0 12px #b99adc;
+  color: white;
+}
+.socials [aria-label='Instagram']:is(:hover, :focus-visible) {
+  background: var(--berry);
+  box-shadow: 0 4px #602043, 0 8px #dd8c97, 0 12px var(--peach);
+}
+.socials svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.socials span {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: white;
+  font-size: 15px;
+  visibility: hidden;
+}
+.socials a:is(:hover, :focus-visible) span {
+  visibility: visible;
+}
+
+/* ---------- still view: no 3D, so the page becomes a centred column with a timeline ---------- */
+html:not(.scene-live) {
+  & .wash {
+    background: linear-gradient(115deg, var(--wall), #efe6fa);
+  }
+  & .hero {
+    align-items: center;
+    padding-block: 100px 60px;
+  }
+  & :is(.work, .about, .contact) {
+    max-width: 1040px;
+    margin-inline: auto;
+  }
+  & :is(.work, .about, .contact) .copy {
+    width: 100%;
+    max-width: 750px;
+  }
+  & .work > h2 {
+    padding: 55px 0 30px;
+  }
+  & .work > .job {
+    position: relative;
+    display: block;
+    min-height: 0;
+    margin-left: 10px;
+    padding: 24px 0 40px 32px;
+    border-left: 1px solid var(--lilac-edge);
+  }
+  & .work > .job:last-child {
+    padding-bottom: 22px;
+  }
+  & .job::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 36px;
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--plum);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  & .job.is-current::before {
+    background: var(--plum);
+    box-shadow: 0 0 0 4px rgb(91 47 135 / 0.13);
+  }
+  & .job .copy {
+    padding-left: 0;
+    border-left: 0;
+  }
+  & .about {
+    padding-block: 78px 64px;
+  }
+  & .about h3 {
+    margin-top: 28px;
+  }
+  & .about dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 32px;
+    width: 100%;
+  }
+  & .contact {
+    min-height: 0;
+    padding-block: 48px 80px;
+  }
+  & .contact .copy {
+    padding-top: 48px;
+    border-top: 1px solid var(--lilac-edge);
+  }
+}
+@media (min-width: 761px) and (min-aspect-ratio: 96/100) {
+  html:not(.scene-live) .about {
+    & .copy {
+      grid-template-columns: minmax(0, 1fr) 28%;
+      column-gap: 32px;
+    }
+    & .copy > * {
+      grid-column: 1 / -1;
+    }
+    & .copy > :is(h2, p, h3:last-of-type, div) {
+      grid-column: 1;
+    }
+    & .copy > .portrait {
+      grid-area: 1 / 2 / 3 / 3;
+      align-self: center;
+      width: 100%;
+    }
+    & .copy > .grad {
+      grid-area: 5 / 2 / 7 / 3;
+      justify-self: center;
+      width: 72%;
+    }
+  }
+}
+
+/* ---------- phones: the room stays on top, the words sit on paper below it ---------- */
 @media (max-width: 760px), (max-aspect-ratio: 95/100) {
   .wash {
     background: linear-gradient(0deg, rgb(230 218 246 / 0.97) 0 34%, rgb(230 218 246 / 0) 54%);
   }
-  .copy {
-    width: 100%;
-  }
-  h1 {
-    font-size: clamp(60px, 21vw, 170px);
-  }
-  .hero .copy {
-    gap: 16px;
+  .bar {
+    padding-block: 8px;
   }
   .bar:not(.on) {
     background: linear-gradient(rgb(230 218 246 / 0.95) 40%, rgb(230 218 246 / 0));
   }
-  .bar {
-    padding-block: 8px;
+  .bar nav {
+    gap: clamp(8px, 3vw, 20px);
   }
-  .work > h2 {
-    padding-block: 60vh 20px;
+  .bar nav a {
+    font-size: clamp(14px, 3.2vw, 17px);
   }
-  .work > h2 + .job {
-    min-height: 0;
-    padding-top: 0;
+  .copy {
+    width: 100%;
   }
-  .job {
-    align-items: flex-end;
-    padding-bottom: 5vh;
+  .key {
+    min-height: 48px;
+    padding-inline: 16px;
   }
-  .job .copy,
-  .about .copy,
-  .contact .copy {
-    padding: 24px 22px 28px;
-    border-radius: 18px;
-    background: var(--paper);
+  .hero .copy {
+    gap: 16px;
   }
-  .about {
-    padding-block: 62vh 20vh;
+  h1 {
+    font-size: clamp(58px, min(20vw, 11svh), 116px);
   }
-  .contact {
-    align-items: flex-end;
-    padding-bottom: 28px;
+  .intro {
+    font-size: clamp(17px, 4.5vw, 20px);
+  }
+  :is(.about, .contact) h2 {
+    font-size: clamp(34px, 10vw, 56px);
+  }
+  .job h3 {
+    font-size: clamp(30px, 8.5vw, 42px);
+  }
+  .contact .key {
+    justify-content: center;
+  }
+  #enquiry {
+    padding: 12px;
+  }
+
+  .scene-live {
+    & :is(.job, .about, .contact) .copy {
+      padding: 24px 22px 28px;
+      border-radius: 18px;
+      background: var(--paper);
+    }
+    & .hero {
+      padding-top: 55vh;
+      padding-top: 55lvh;
+    }
+    & .hero .copy {
+      background: linear-gradient(transparent, var(--wall) 32%);
+    }
+    & .work {
+      padding-top: 54svh;
+    }
+    & .job {
+      align-items: flex-end;
+      min-height: 87svh;
+      padding-bottom: 5vh;
+    }
+    & .job .copy {
+      padding-inline: 20px;
+    }
+    /* the Experience heading and the first job share one card */
+    & .work > h2 {
+      margin-bottom: -1px; /* no hairline where the two halves meet */
+      padding: 22px 22px 0;
+      border-radius: 18px 18px 0 0;
+      background: var(--paper);
+    }
+    & .work > h2 + .job {
+      align-items: flex-start;
+      min-height: 0;
+      padding-top: 0;
+    }
+    & .work > h2 + .job .copy {
+      padding-top: 14px;
+      border-left-color: transparent;
+      border-radius: 0 0 18px 18px;
+      transform: none;
+    }
+    & .about {
+      padding-block: 62vh 20vh;
+    }
+    & .contact {
+      align-items: flex-end;
+      padding-top: 55vh;
+      padding-top: 55lvh;
+      padding-bottom: 28px;
+    }
+  }
+
+  .scene-poster {
+    position: relative;
+    inset: auto;
+    transform: none;
+    justify-self: center;
+    width: min(100%, 270px, 36vh);
+    border-radius: 20px;
+  }
+  .scene-live .scene-poster {
+    position: absolute;
+  }
+  html:not(.scene-live) {
+    & .hero {
+      display: grid;
+      align-content: start;
+      gap: 24px;
+      min-height: 0;
+      padding-block: 82px 32px;
+    }
+    & h1 {
+      font-size: clamp(66px, 19vw, 130px);
+    }
+    & .work > .job {
+      padding-bottom: 32px;
+      padding-left: 22px;
+    }
+    & .about dl {
+      grid-template-columns: 1fr;
+    }
+    & .contact {
+      align-items: flex-end;
+    }
+    & .contact .copy {
+      padding-top: 0;
+    }
   }
 }
 @media (max-width: 480px) {
-  .mark {
+  .bar .mark {
     font-size: 22px;
+  }
+}
+@media (max-width: 420px) {
+  .bar {
+    padding-inline: 16px;
+  }
+  .bar nav {
+    gap: 12px;
+  }
+  .bar .mark {
+    font-size: 20px;
+    line-height: 1;
+  }
+  .bar.on .mark {
+    max-width: 68px;
+  }
+}
+@media (max-width: 380px) {
+  .hero .key {
+    padding-inline: 12px;
+    font-size: 15px;
+  }
+  .contact .key {
+    width: 100%;
+  }
+  .contact .mail {
+    padding-inline: 8px;
+    font-size: 15px;
   }
 }
 @media (max-width: 350px) {
   .bar .mark {
     display: none;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .scene-live .hero {
+    padding-top: 72px;
+  }
+  .scene-live .hero .copy {
+    padding: 20px;
+    border-radius: 18px;
+    background: var(--paper);
+  }
+}
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .scene-poster {
+    transition: opacity 0.4s ease, visibility 0.4s;
+  }
+  .hero .copy {
+    animation: arrive 0.8s var(--out) both;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.4;
+      transform: translateY(14px);
+    }
+  }
+  .scene-live .job .copy {
+    transition: border-color 0.25s ease;
+  }
+  /* Sections rise a little as they arrive. They never fade, so the words stay readable. */
+  .copy.arriving {
+    transform: translateY(14px);
+  }
+  .copy.arriving.arrived {
+    transform: none;
+    transition: transform 0.65s var(--out), border-color 0.25s ease;
+  }
+  .socials a {
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .socials a:is(:hover, :focus-visible) {
+    transform: translateY(-8px);
+  }
+  .pets svg > use {
+    transition: translate 0.25s var(--out);
+  }
+  .pets svg > use:hover {
+    translate: 0 -2px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -378,284 +863,8 @@ dd {
   }
   .key,
   .bar,
-  .mark,
+  .bar .mark,
   #view {
     transition: none;
-  }
-}
-
-
-/* Keep the consulting room and editorial look, even on browsers without WebGL. */
-body { isolation: isolate; }
-[hidden] { display: none !important; }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-section { scroll-margin-top: 72px; }
-.reading-progress {
-  position: fixed;
-  inset: 0 0 auto;
-  height: 3px;
-  z-index: 12;
-  background: var(--plum);
-  transform: scaleX(var(--read-progress, 0));
-  transform-origin: left;
-  pointer-events: none;
-}
-.bar.on {
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgb(91 47 135 / 0.13);
-}
-.bar nav a { position: relative; }
-.hero .role {
-  margin-top: -4px;
-  font-weight: 700;
-  font-size: clamp(14px, 1.02vw, 18px);
-  line-height: 1.45;
-  color: var(--soft);
-}
-.role span { color: var(--plum); padding-inline: 3px; }
-.hero .copy { position: relative; z-index: 1; }
-.scene-poster {
-  position: absolute;
-  right: var(--gut);
-  top: 50%;
-  transform: translateY(-50%);
-  width: min(46vw, 72vh);
-  aspect-ratio: 600 / 630;
-  border: 3px solid rgb(255 255 255 / 0.84);
-  border-radius: 26px;
-  background: #d7c4ef url('../img/share.jpg') no-repeat right center / 200% 100%;
-  box-shadow: 0 4px 0 #b9a0d6, 0 16px 40px rgb(59 28 90 / 0.08);
-  pointer-events: none;
-}
-.scene-live .scene-poster { opacity: 0; visibility: hidden; }
-@media (prefers-reduced-motion: no-preference) {
-  .scene-poster { transition: opacity .4s ease, visibility .4s; }
-  #view { transition-duration: .45s; }
-}
-html:not(.scene-live) .wash {
-  background: linear-gradient(115deg, var(--wall), #efe6fa);
-}
-html:not(.scene-live) .hero {
-  align-items: center;
-  padding-block: 100px 60px;
-  min-height: 100svh;
-}
-html:not(.scene-live) .work,
-html:not(.scene-live) .about,
-html:not(.scene-live) .contact {
-  max-width: 1040px;
-  margin-inline: auto;
-}
-html:not(.scene-live) .work > h2 { padding: 55px 0 30px; }
-html:not(.scene-live) .job,
-html:not(.scene-live) .work > h2 + .job {
-  position: relative;
-  display: block;
-  min-height: 0;
-  margin-left: 10px;
-  border-left: 1px solid #b9a0d6;
-  padding: 24px 0 40px 32px;
-}
-html:not(.scene-live) .job:last-child { padding-bottom: 22px; }
-html:not(.scene-live) .job::before {
-  content: '';
-  position: absolute;
-  left: -8px;
-  top: 36px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--paper);
-  border: 2px solid var(--plum);
-}
-html:not(.scene-live) .job.is-current::before {
-  background: var(--plum);
-  box-shadow: 0 0 0 4px rgb(91 47 135 / 0.13);
-}
-html:not(.scene-live) .work .copy,
-html:not(.scene-live) .about .copy,
-html:not(.scene-live) .contact .copy { width: 100%; max-width: 750px; }
-html:not(.scene-live) .about { padding-block: 78px 64px; }
-html:not(.scene-live) .about h3 { margin-top: 28px; }
-html:not(.scene-live) .about dl {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 32px;
-  width: 100%;
-}
-html:not(.scene-live) .contact { min-height: 0; padding-block: 48px 80px; }
-html:not(.scene-live) .contact .copy {
-  border-top: 1px solid #b9a0d6;
-  padding-top: 48px;
-}
-.job .where { color: var(--plum); }
-.job .when { font-variant-numeric: tabular-nums; font-size: .95em; }
-.copy, .copy > *, .key { min-width: 0; max-width: 100%; }
-#copy { min-width: min(8em, 100%); justify-content: center; }
-.contact .copy > a { display: inline-flex; align-items: center; min-height: 44px; }
-a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 5px; }
-:where(a, button) { scroll-margin-block: 88px 24px; }
-@media (min-width: 761px) and (min-aspect-ratio: 96/100) {
-  html:not(.scene-live) .about .copy { grid-template-columns: minmax(0, 1fr) 28%; column-gap: 32px; }
-  html:not(.scene-live) .about .copy > * { grid-column: 1 / -1; }
-  html:not(.scene-live) .about .portrait { grid-area: 1 / 2 / 3 / 3; width: 100%; align-self: center; }
-  html:not(.scene-live) .about :is(h2, .copy > p) { grid-column: 1; }
-  html:not(.scene-live) .about .grad { grid-area: 5 / 2 / 7 / 3; width: 72%; justify-self: center; }
-  html:not(.scene-live) .about .copy > :is(h3:last-of-type, div) { grid-column: 1; }
-}
-.scene-live .job { min-height: 84svh; }
-.scene-live .work > h2 + .job { min-height: 68svh; }
-.scene-live .work > h2 { padding-top: 17vh; }
-.scene-live .job .copy { border-left: 2px solid transparent; padding-left: 16px; }
-.scene-live .job.is-current .copy { border-left-color: var(--plum); }
-@media (prefers-reduced-motion: no-preference) {
-  .scene-live .job .copy { transition: border-color .25s ease; }
-  /* Sections rise a little as they arrive. They never fade, so the words stay readable. */
-  .copy.arriving { transform: translateY(14px); }
-  .copy.arriving.arrived { transform: none; transition: transform .65s var(--out), border-color .25s ease; }
-  .hero .copy { animation: arrive .8s var(--out) both; }
-  @keyframes arrive {
-    from { opacity: .4; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-}
-@media (max-width: 760px), (max-aspect-ratio: 95/100) {
-  .scene-live .work > h2 { padding-top: 54svh; }
-  .scene-live .scene-poster { position: absolute; }
-  .scene-live .hero { padding-top: 55vh; padding-top: 55lvh; }
-  .scene-live .hero .copy { background: linear-gradient(transparent, var(--wall) 32%); }
-  .hero .intro { font-size: clamp(17px, 4.5vw, 20px); }
-  .hero h1 { font-size: clamp(58px, min(20vw, 11svh), 116px); }
-  .contact h2, .about h2 { font-size: clamp(34px, 10vw, 56px); }
-  .job h3 { font-size: clamp(30px, 8.5vw, 42px); }
-  .contact .key { justify-content: center; }
-  html:not(.scene-live) .contact .copy { padding-top: 32px; }
-  .scene-live .work > h2 + .job { min-height: 0; }
-  .scene-live .job { min-height: 87svh; }
-  .bar nav { gap: clamp(8px, 3vw, 20px); }
-  .bar nav a { font-size: clamp(14px, 3.2vw, 17px); }
-  html:not(.scene-live) .hero {
-    display: grid;
-    align-content: start;
-    gap: 24px;
-    padding-block: 82px 32px;
-    min-height: 0;
-  }
-  .scene-poster {
-    position: relative;
-    inset: auto;
-    transform: none;
-    width: min(100%, 270px, 36vh);
-    aspect-ratio: 600 / 630;
-    justify-self: center;
-    border-radius: 20px;
-  }
-  html:not(.scene-live) .hero h1 { font-size: clamp(66px, 19vw, 130px); }
-  html:not(.scene-live) .job .copy,
-  html:not(.scene-live) .about .copy,
-  html:not(.scene-live) .contact .copy { background: transparent; padding: 0; border-radius: 0; }
-  html:not(.scene-live) .job,
-  html:not(.scene-live) .work > h2 + .job { padding-left: 22px; padding-bottom: 32px; }
-  html:not(.scene-live) .about dl { grid-template-columns: 1fr; }
-  .scene-live .job .copy { padding-inline: 20px; }
-  .key { padding-inline: 16px; min-height: 48px; }
-  .acts { gap: 12px; }
-}
-@media (max-width: 420px) {
-  .bar .mark { font-size: 20px; }
-  .bar nav { gap: 12px; }
-  .bar { padding-inline: 16px; }
-  .bar.on .mark { max-width: 68px; line-height: 1; }
-}
-@media (max-width: 350px) { .bar .mark { display: none; } }
-
-@media (max-width: 380px) {
-  .hero .key { padding-inline: 12px; font-size: 15px; }
-  .contact .acts, .contact .key { width: 100%; }
-  .contact .mail { font-size: 15px; padding-inline: 8px; }
-}
-@media (max-height: 520px) and (orientation: landscape) {
-  .scene-live .hero .copy { background: var(--paper); padding: 20px; border-radius: 18px; }
-  .scene-live .hero { padding-top: 72px; }
-}
-
-/* Contact questionnaire and social keys */
-.contact .copy { gap: 14px; }
-#enquiry { width: 100%; padding: 16px; border: 1px solid #5b2f8744; background: var(--paper); border-radius: 12px; }
-#enquiry progress { display:block; width:100%; height:6px; margin:6px 0 14px; accent-color:var(--plum); }
-#enquiry h3 { font-size:clamp(26px,2.6vw,40px); margin-bottom:12px; }
-.choices,.socials { display:flex; flex-wrap:wrap; gap:10px; }
-#enquiry button,.socials > * { color:var(--plum-edge); background:transparent; border:1px solid #5b2f8777; border-radius:8px; min-height:44px; padding:7px 12px; font:inherit; font-size:16px; font-weight:600; }
-#enquiry button { cursor:pointer; }
-#enquiry button:hover,#enquiry button:focus-visible { background:var(--wall); }
-#enquiry > button { border:none; text-decoration:underline; margin-top:6px; }
-.socials > * { position:relative; display:grid; place-items:center; width:50px; height:50px; background:var(--paper); }
-.socials svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-.socials span { position:absolute; bottom:calc(100% + 14px); padding:6px 12px; border-radius:6px; color:white; background:var(--ink); visibility:hidden; font-size:15px; }
-.socials > :is(:hover,:focus-visible) span { visibility:visible; }
-.socials > :is(:hover,:focus-visible) { color:white; background:var(--plum); box-shadow:0 4px var(--plum-edge),0 8px #9167be,0 12px #b99adc; }
-@media (prefers-reduced-motion:no-preference) {
-  .socials > * { transition:transform .2s,box-shadow .2s; }
-  .socials > :is(:hover,:focus-visible) { transform:translateY(-8px); }
-}
-@media (max-width:760px),(max-aspect-ratio:95/100) {
-  .scene-live .contact { padding-top: 55vh; padding-top: 55lvh; }
-  #enquiry { padding:12px; }
-}
-
-/* Pick up the pets' warm coats and cool collars against the lavender wall. */
-:root {
-  --peach: #ffdeca;
-  --mint: #c9ece1;
-  --pine: #19564e;
-  --berry: #812e55;
-}
-.hero .role, .pets a { color: var(--pine); }
-.role span, .pets h3 { color: var(--berry); }
-.key.light { background: var(--peach); box-shadow: 0 var(--drop) 0 #b97565; }
-.portrait { box-shadow: 6px 6px var(--peach); }
-.grad { box-shadow: 6px 6px var(--mint); }
-.job:nth-of-type(even) { --plum: var(--pine); }
-.job:nth-of-type(3) { --plum: var(--berry); }
-#enquiry progress { accent-color: var(--berry); }
-#enquiry button:is(:hover,:focus-visible) { background: var(--mint); }
-.socials > [aria-label="Instagram"]:is(:hover,:focus-visible) {
-  background: var(--berry);
-  box-shadow: 0 4px #602043, 0 8px #dd8c97, 0 12px var(--peach);
-}
-.pets { width: 100%; max-width: 28rem; }
-.pets p { margin-top: 12px; }
-.pets svg { display: block; width: 100%; margin-top: 16px; overflow: visible; }
-.pets a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-underline-offset: 4px; }
-@media (prefers-reduced-motion: no-preference) {
-  .pets svg > use { transition: translate .25s var(--out); }
-  .pets svg > use:hover { translate: 0 -2px; }
-}
-
-/* Keep the email and copy keys side by side when there is room. */
-.contact .acts { width: 100%; }
-
-/* phones: the Experience heading shares the first card, clear of the room behind it */
-@media (max-width: 760px), (max-aspect-ratio: 95/100) {
-  .scene-live .work { padding-top: 54svh; }
-  .scene-live .work > h2 {
-    margin-bottom: -1px; /* no hairline where the two halves meet */
-    padding: 22px 22px 0;
-    border-radius: 18px 18px 0 0;
-    background: var(--paper);
-  }
-  .scene-live .work > h2 + .job { padding-top: 0; }
-  .scene-live .work > h2 + .job .copy {
-    border-left-color: transparent;
-    border-radius: 0 0 18px 18px;
-    padding-top: 14px;
-    transform: none;
   }
 }

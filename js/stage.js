@@ -126,13 +126,6 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
   return stage;
 }
 
-/** Resolves when the display face is ready to paint on the screens, or after 1.5 seconds. */
-export const fontsReady = (display) =>
-  Promise.race([
-    Promise.all([document.fonts.load(`100px '${display}'`), document.fonts.load("500 17px 'Supreme'")]),
-    new Promise((done) => setTimeout(done, 1500)),
-  ]);
-
 /** Run `draw(t, dt, seconds)` every frame while the tab is visible. */
 export function loop(draw) {
   let last = 0;

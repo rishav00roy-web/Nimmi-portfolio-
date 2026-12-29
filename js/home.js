@@ -77,7 +77,7 @@ function direct({ scene, cam, weak }) {
   let hopAt = -9;
   const head = new T.Vector3();
   addEventListener('pointerdown', (e) => {
-    if (still || e.target.closest('a, button')) return;
+    if (e.target.closest('a, button')) return;
     if (pets.tap(e.clientX / stage.W * 2 - 1, 1 - e.clientY / stage.H * 2, cam, performance.now() / 1000)) return;
     head.set(0, 30, 0).applyMatrix4(nimmi.root.matrixWorld).project(cam);
     const x = (e.clientX / stage.W) * 2 - 1 - head.x;
@@ -143,13 +143,13 @@ function direct({ scene, cam, weak }) {
   loop((now, dt) => {
     if (stage.failed) return false;
     try {
-      const t = still ? 1 : now / 1000;
-      easePointer(still ? 0 : dt);
+      const t = now / 1000;
+      easePointer(dt);
       where = mix(where, reading.progress, follow(8, dt));
       const job = reading.job;
       placeNimmi(t, dt, job);
       gathering = pets.update(t, dt, where, nimmi, hopAt);
-      nimmi.update(t, still ? 1 : dt);
+      nimmi.update(t, dt);
       showJob(job, follow(12, dt), t);
       placeCamera(t);
       stage.render(dt);
