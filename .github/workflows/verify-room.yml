@@ -1,8 +1,8 @@
-name: Verify live 3D room
+name: Verify proposed mobile framing
 on:
   push:
     branches: [qa/verify-3d-rendering]
-permissions: {}
+permissions: {contents: read}
 jobs:
   webgl:
     runs-on: ubuntu-latest
@@ -10,8 +10,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [desktop, mobile]
+        device: [320x568, 360x800, 390x844, 412x915, 1440x900]
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 12ec5e0eede9ff4bb5e46e660bfc23f55461c566
       - run: npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
       - name: Render the live room in Chromium
         env:
@@ -20,13 +24,17 @@ jobs:
           node <<'JS'
           const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
           (async()=>{
-            const mobile=process.env.DEVICE==='mobile';
+            const [width,height]=process.env.DEVICE.split('x').map(Number),mobile=width<800;
             const browser=await chromium.launch({channel:'chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
             try {
-              const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:900},isMobile:mobile,hasTouch:mobile,reducedMotion:'no-preference'});
+              const p=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,reducedMotion:'no-preference'});
               p.on('pageerror',e=>console.error(e.message));
               p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,300))});
+              const expected=require('fs').readFileSync('js/home.js','utf8');
+              await p.route('**/js/home.js',route=>route.fulfill({contentType:'text/javascript',body:expected}));
+              const script=p.waitForResponse(r=>r.url().endsWith('/js/home.js'));
               await p.goto('https://nimmi-pawar.vercel.app/',{waitUntil:'load'});
+              assert.ok((await (await script).text())===expected,'camera script differs from tested commit');
               await p.waitForSelector('html.scene-live',{state:'attached',timeout:45000});
               await p.waitForTimeout(1200);
               const sample=async(label)=>{
