@@ -80,7 +80,7 @@ function direct({ scene, cam, weak }) {
     from.x += pointer.lx * 3.5 + Math.sin(t * 0.3) * .45;
     from.y += -pointer.ly * 2;
     // Keep the full rotating shield and hospital in frame on narrow phones.
-    const extraPull = Math.max(0, 0.56 / cam.aspect - 1) * wideProp;
+    const extraPull = Math.max(0, 0.64 / cam.aspect - 1) * wideProp;
     const pull = stage.tall ? num('pull') * (1 + extraPull) : cam.aspect < 1.35 ? 1.18 : 1;
     cam.position.copy(from).sub(at).multiplyScalar(pull).add(at);
     cam.fov = num('fov');
