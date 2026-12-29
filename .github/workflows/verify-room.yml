@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: 37cb4a518069714ab72c196597186fbd0b67d938
+          ref: dbfa9a6affc25c9cf700080cd34c4de337b42a41
       - run: npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
       - name: Render the live room in Chromium
         env:
@@ -89,6 +89,24 @@ jobs:
               console.log('RESPONSE',JSON.stringify(after));
               assert(after.every((pet,i)=>pet.w!==before[i].w&&pet.h!==before[i].h));
               assert(after[3].h<-.21);
+              const heading=await p.locator('h1').boundingBox();
+              if(mobile)assert(before.every(pet=>pet.y+height*.045<heading.y));
+              const face=await p.evaluate(()=>{
+                const v=new THREE.Vector3(24,30,60).project(window.camera);
+                return [(1+v.x)*innerWidth/2,(1-v.y)*innerHeight/2];
+              });
+              if(mobile)await p.touchscreen.tap(...face);else await p.mouse.click(...face);
+              const jumped=await p.evaluate(async()=>{
+                const group=window.room.getObjectByName('companions');
+                const peak=[0,0,0,0,0], start=performance.now();
+                do{
+                  await new Promise(requestAnimationFrame);
+                  group.children.forEach((pet,i)=>peak[i]=Math.max(peak[i],pet.position.y));
+                }while(performance.now()-start<950);
+                return peak;
+              });
+              console.log('JUMPS',jumped);
+              assert(jumped.every(y=>y>1.5));
 
               for(const name of ['chart','headset','bars','shield','hospital']){
                 await p.locator('[data-job="'+name+'"] .copy').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}));
