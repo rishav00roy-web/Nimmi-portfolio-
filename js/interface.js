@@ -78,3 +78,54 @@
     });
   }
 })();
+
+// A local enquiry builder. Only the visitor's email app sends the message.
+(() => {
+  const panel = document.querySelector('#enquiry');
+  if (!panel) return;
+  const steps = [
+    ['What brings you here?', 'Hiring', 'Freelance work', 'A professional question'],
+    ['Which area interests you?', 'Medical scribing', 'AI note review', 'Clinical data', 'Insurance claims', 'Other'],
+    ['Who are you writing for?', 'A clinic or hospital', 'A company', 'Myself'],
+    ['What’s your timeline?', 'This week', 'This month', 'Flexible'],
+    ['What would help next?', 'A résumé', 'A short call', 'An email reply']
+  ];
+  const answers = [];
+  const title = panel.querySelector('h3');
+  const choices = panel.querySelector('.choices');
+  const back = panel.querySelector('button');
+  const progress = panel.querySelector('progress');
+  function render(focus = true) {
+    const i = answers.length;
+    const done = i === steps.length;
+    panel.querySelector('small').textContent = done ? '5 of 5 complete' : 'Question ' + (i+1) + ' of 5';
+    progress.value = Math.min(i+1,5);
+    title.textContent = done ? 'Review your email' : steps[i][0];
+    choices.replaceChildren();
+    back.hidden = !i;
+    if (done) {
+      const summary = document.createElement('p');
+      summary.textContent = answers.join(' · ');
+      const email = document.createElement('a');
+      email.className = 'key';
+      email.textContent = 'Open email draft';
+      const body = 'Hi Nimmi,\n\n' + answers.map((answer,n) => steps[n][0] + ' ' + answer).join('\n') + '\n\n';
+      email.href = document.querySelector('.mail').href + '?subject=' + encodeURIComponent(answers[0]+' | '+answers[1]) + '&body=' + encodeURIComponent(body);
+      const reset = document.createElement('button');
+      reset.textContent = 'Start over';
+      reset.onclick = () => { answers.length = 0; render(); };
+      choices.append(summary, email, reset);
+    } else {
+      for (const answer of steps[i].slice(1)) {
+        const button = document.createElement('button');
+        button.textContent = answer;
+        button.onclick = () => { answers.push(answer); render(); };
+        choices.append(button);
+      }
+    }
+    if (focus) title.focus({preventScroll:true});
+  }
+  back.onclick = () => { answers.pop(); render(); };
+  render(false);
+  panel.hidden = false;
+})();
