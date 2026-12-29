@@ -1,0 +1,315 @@
+@font-face {
+  font-family: 'Melodrama';
+  src: url(../fonts/Melodrama-Bold.woff2) format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Supreme';
+  src: url(../fonts/supreme.woff2) format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+:root {
+  --wall: #e6daf6;
+  --paper: #f7f1fe;
+  --ink: #2b1540;
+  --soft: #59406f;
+  --plum: #5b2f87;
+  --plum-edge: #3a1b5a;
+  --gold: #f2b84b;
+  --gut: clamp(20px, 5vw, 84px);
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --display: 'Melodrama', Didot, 'Bodoni 72', serif;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--wall);
+  color: var(--ink);
+  font: 500 clamp(17px, 0.35vw + 13px, 21px) / 1.55 'Supreme', system-ui, sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(76px, min(13vw, 25vh), 240px);
+  line-height: 0.84;
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: clamp(46px, 5.6vw, 104px);
+  line-height: 0.95;
+}
+h3 {
+  font-size: clamp(36px, 3.7vw, 68px);
+  line-height: 1;
+}
+p {
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+ul {
+  padding: 0;
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 3px solid var(--plum);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+::selection {
+  background: var(--gold);
+}
+.skip {
+  position: fixed;
+  left: 16px;
+  top: -90px;
+  z-index: 20;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.skip:focus {
+  top: 12px;
+}
+
+/* the 3D room, and a wash that keeps the words readable over it */
+#view {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -2;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+}
+.flat3 #view {
+  display: none;
+}
+.wash {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(230 218 246 / 0.96) 0 30%, rgb(230 218 246 / 0.84) 39%, rgb(230 218 246 / 0) 52%);
+  pointer-events: none;
+}
+
+.bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  justify-content: flex-end;
+  gap: clamp(18px, 2.6vw, 40px);
+  padding: 16px var(--gut);
+}
+.bar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.bar a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* the same chunky keys as the night desk */
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.key {
+  --drop: 6px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  margin-bottom: 6px;
+  padding: 0 24px;
+  border-radius: 8px;
+  background: var(--plum);
+  box-shadow: 0 var(--drop) 0 var(--plum-edge);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(calc(6px - var(--drop)));
+  transition:
+    transform 0.14s var(--out),
+    box-shadow 0.14s var(--out);
+}
+.key.light {
+  background: #fff;
+  box-shadow: 0 var(--drop) 0 #b9a0d6;
+  color: var(--ink);
+}
+.key:hover {
+  --drop: 4px;
+}
+.key:active {
+  --drop: 1px;
+}
+
+section {
+  position: relative;
+  padding: 0 var(--gut);
+}
+.copy {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+  width: min(100%, clamp(320px, 36vw, 700px));
+}
+.hero {
+  display: flex;
+  align-items: flex-end;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-bottom: clamp(28px, 7vh, 72px);
+}
+.hero .copy {
+  gap: clamp(18px, 3.4vh, 34px);
+}
+.intro {
+  max-width: 25em;
+  font-size: clamp(19px, 1.5vw, 27px);
+  line-height: 1.4;
+}
+
+.work > h2 {
+  padding-top: 24vh;
+}
+.job {
+  display: flex;
+  align-items: center;
+  min-height: 94vh;
+  min-height: 94svh;
+}
+.job .copy {
+  gap: 10px;
+}
+.where {
+  font-weight: 700;
+}
+.when {
+  color: var(--soft);
+}
+.job .what {
+  margin-top: 8px;
+}
+
+.about {
+  padding-block: 22vh 26vh;
+}
+.about .copy {
+  gap: 24px;
+}
+.about h3 {
+  margin-top: 7vh;
+}
+.portrait,
+.grad {
+  height: auto;
+  border: 6px solid #fff;
+  border-radius: 18px;
+  box-shadow: 0 6px 0 #b9a0d6;
+}
+.portrait {
+  width: min(260px, 60%);
+}
+.grad {
+  width: min(200px, 50%);
+}
+dl {
+  display: grid;
+  gap: 18px;
+}
+dt {
+  font-weight: 750;
+}
+dd {
+  margin: 0;
+  color: var(--soft);
+}
+
+.contact {
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.contact .copy {
+  gap: 26px;
+}
+.key.mail {
+  overflow-wrap: anywhere;
+}
+
+/* phones: the room stays on top, the words sit on paper below it */
+@media (max-width: 760px), (max-aspect-ratio: 95/100) {
+  .wash {
+    background: linear-gradient(0deg, rgb(230 218 246 / 0.97) 0 34%, rgb(230 218 246 / 0) 54%);
+  }
+  .copy {
+    width: 100%;
+  }
+  h1 {
+    font-size: clamp(60px, 21vw, 170px);
+  }
+  .hero .copy {
+    gap: 16px;
+  }
+  .bar {
+    background: linear-gradient(rgb(230 218 246 / 0.95) 40%, rgb(230 218 246 / 0));
+    padding-bottom: 28px;
+  }
+  .work > h2 {
+    padding-block: 60vh 20px;
+  }
+  .work > h2 + .job {
+    min-height: 0;
+  }
+  .job {
+    align-items: flex-end;
+    padding-bottom: 5vh;
+  }
+  .job .copy,
+  .about .copy,
+  .contact .copy {
+    padding: 24px 22px 28px;
+    border-radius: 18px;
+    background: var(--paper);
+  }
+  .about {
+    padding-block: 62vh 20vh;
+  }
+  .contact {
+    align-items: flex-end;
+    padding-bottom: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .key {
+    transition: none;
+  }
+}
