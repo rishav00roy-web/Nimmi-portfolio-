@@ -18,7 +18,7 @@ const VIEWS = [
   { from: [34, 46, 196], at: [10, 33, 10], fov: 35, sx: 0.17, sy: 0.26, pull: 1.55 },
 ];
 // The About section shows the rug and the desk together on wide screens.
-const ROOM_VIEW = { from: [12, 55, 187], at: [14, 30, 4], fov: 32, sx: .17 };
+const ROOM_VIEW = { from: [12, 55, 205], at: [14, 25, 4], fov: 33, sx: .17 };
 const STAND = [24, 0, 60];
 const SEAT = [0, 0, 3];
 
