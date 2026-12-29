@@ -1,7 +1,7 @@
 /* Turns the scroll position into camera and acting. She starts in front of the desk,
    hops into her chair for the work, and hops back out to say goodbye. */
 import { $, $$, clamp, ease, easePointer, follow, mix, pointer, span, still } from './util.js';
-import { createStage, loop } from './stage.js';
+import { createStage, goFlat, loop } from './stage.js';
 import { createRoom } from './room.js';
 import { createNimmi } from './nimmi.js';
 import { createJobs } from './jobs.js';
@@ -19,20 +19,18 @@ const VIEWS = [
 const STAND = [24, 0, 60];
 const SEAT = [0, 0, 3];
 
-const stage = createStage();
-if (stage) direct(stage);
-
-const copy = $('#copy');
-copy.hidden = !navigator.clipboard;
-copy.addEventListener('click', async () => {
+// Reduced motion is a complete still experience, not an empty canvas.
+let stage;
+if (still) goFlat();
+else {
   try {
-    await navigator.clipboard.writeText(copy.dataset.email);
-    copy.textContent = 'Copied';
-  } catch {
-    copy.textContent = 'Copy failed';
+    stage = createStage();
+    if (stage) direct(stage);
+  } catch (error) {
+    console.warn('The 3D room could not start; using a still view.', error);
+    goFlat();
   }
-  setTimeout(() => (copy.textContent = 'Copy email'), 2000);
-});
+}
 
 function direct({ scene, cam, weak }) {
   scene.background = new T.Color('#dccbf2');
@@ -61,18 +59,6 @@ function direct({ scene, cam, weak }) {
     const y = 1 - (e.clientY / stage.H) * 2 - head.y;
     if (Math.hypot(x * cam.aspect, y) < 0.36) hopAt = performance.now() / 1000;
   });
-
-  // the menu marks where you are
-  const links = $$('.bar nav a');
-  const bar = $('.bar');
-  function markMenu() {
-    const here = where < 0.5 ? null : sections[Math.min(2, Math.round(where) - 1)].id;
-    bar.classList.toggle('on', where > 0.35);
-    for (const a of links) {
-      if (a.hash === `#${here}`) a.setAttribute('aria-current', 'true');
-      else a.removeAttribute('aria-current');
-    }
-  }
 
   /** 0 in the hero, 1 in the work, 2 in about, 3 in contact, and everything between. */
   function progress() {
@@ -137,16 +123,22 @@ function direct({ scene, cam, weak }) {
   }
 
   loop((now, dt) => {
-    const t = still ? 1 : now / 1000;
-    easePointer(still ? 0 : dt);
-    where = mix(where, progress(), follow(7, dt));
-    const job = where > 0.8 && where < 1.6 ? currentJob() : null;
-    placeNimmi(t, job);
-    nimmi.update(t, still ? 1 : dt);
-    showJob(job, follow(9, dt), t);
-    placeCamera(t);
-    markMenu();
-    stage.render(dt);
-    root.classList.add('lit');
+    if (stage.failed) return false;
+    try {
+      const t = still ? 1 : now / 1000;
+      easePointer(still ? 0 : dt);
+      where = mix(where, progress(), follow(7, dt));
+      const job = where > 0.8 && where < 1.6 ? currentJob() : null;
+      placeNimmi(t, job);
+      nimmi.update(t, still ? 1 : dt);
+      showJob(job, follow(9, dt), t);
+      placeCamera(t);
+      stage.render(dt);
+      root.classList.add('lit', 'scene-live');
+    } catch (error) {
+      console.warn('The 3D room stopped; using a still view.', error);
+      goFlat();
+      return false;
+    }
   });
 }
