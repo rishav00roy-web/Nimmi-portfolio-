@@ -66,5 +66,5 @@
   });
 
   section.hidden = false;
-  document.querySelector('.try').hidden = false;
+  document.querySelector('.job .try').hidden = false;
 })();

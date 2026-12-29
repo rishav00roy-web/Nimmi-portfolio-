@@ -15,6 +15,10 @@ Run it locally with any static server:
 - Fonts: Melodrama and Supreme, from Fontshare (see `licenses/`). 3D: three.js (see `vendor/three-LICENSE.txt`).
 - Display type: Magilio Regular by Prioritype (user-supplied personal-use demo; see `licenses/Magilio-demo.txt`). Supreme remains the body face, with Melodrama retained for display glyph fallback. Do not reuse the demo in commercial projects.
 
+## Changing the resume
+
+Edit `resume/resume.html`, open it in Edge or Chrome, and print it to `resume/Nimmi-Pawar-Resume.pdf` (A4, no headers or footers). It leaves out her phone numbers and home area on purpose.
+
 ## Changing the Rust part
 
 The compiled file is committed, so this is only needed after editing `rust/`. Install Rust once from https://rustup.rs, then:
