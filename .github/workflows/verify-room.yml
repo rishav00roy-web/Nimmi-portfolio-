@@ -1,4 +1,4 @@
-name: Verify deployed mobile framing
+name: Check contact flow and 3D scenes
 on:
   push:
     branches: [qa/verify-3d-rendering]
@@ -15,12 +15,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: 1c9a1f4d5674d9d4bece9f5cc7348481cd974134
+          ref: 0debe881ac359ea4ee1e8d215cd4a44867d799cf
       - run: npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
       - name: Render the live room in Chromium
         env:
           DEVICE: ${{ matrix.device }}
         run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 &
           node <<'JS'
           const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
           (async()=>{
@@ -33,7 +34,7 @@ jobs:
               const expected=require('fs').readFileSync('js/home.js','utf8');
               
               const script=p.waitForResponse(r=>r.url().endsWith('/js/home.js'));
-              await p.goto('https://nimmi-pawar.vercel.app/',{waitUntil:'load'});
+              await p.goto('http://127.0.0.1:8080/',{waitUntil:'load'});
               assert.ok((await (await script).text())===expected,'camera script differs from tested commit');
               await p.waitForSelector('html.scene-live',{state:'attached',timeout:45000});
               await p.waitForTimeout(1200);
@@ -74,6 +75,18 @@ jobs:
                 }
               }
               await p.locator('#contact').evaluate(e=>e.scrollIntoView({behavior:'instant'}));await p.waitForTimeout(1800);await sample('contact');
+              const check=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll('#contact button,#contact a,.socials>*')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)));
+              await check();
+              for(const label of ['LinkedIn','Instagram','Email Nimmi']){
+                const icon=p.getByLabel(label,{exact:true});await icon.focus();await icon.locator('span').waitFor({state:'visible',timeout:3000});
+              }
+              const first=p.locator('.choices button').first();
+              await first.click();await p.locator('#enquiry > button').click();
+              for(let i=1;i<=5;i++){await check();assert.equal(await p.locator('#enquiry small').innerText(),'Question '+i+' of 5');await first.click()}
+              const href=await p.locator('.choices a').getAttribute('href');
+              assert(href.startsWith('mailto:nimmipawar01@gmail.com?')&&decodeURIComponent(href).includes('A résumé'));
+              await check();await p.getByText('Start over',{exact:true}).click();await p.locator('#enquiry').scrollIntoViewIfNeeded();
+              await p.screenshot({path:'enquiry.png'});console.log('CONTACT OK');
             }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exitCode=1})
           JS
