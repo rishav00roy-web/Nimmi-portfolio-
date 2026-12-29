@@ -87,11 +87,11 @@
   const panel = document.querySelector('#enquiry');
   if (!panel) return;
   const steps = [
-    ['What brings you here?', 'Hiring', 'Freelance work', 'A professional question'],
+    ['What brings you here?', 'A professional question', 'Sharing an idea', 'Just saying hello'],
     ['Which area interests you?', 'Medical scribing', 'AI note review', 'Clinical data', 'Insurance claims', 'Other'],
     ['Who are you writing for?', 'A clinic or hospital', 'A company', 'Myself'],
-    ['What’s your timeline?', 'This week', 'This month', 'Flexible'],
-    ['What would help next?', 'A résumé', 'A short call', 'An email reply']
+    ['When would you like a reply?', 'This week', 'This month', 'No rush'],
+    ['What would help next?', 'An email reply', 'A short call', 'Nothing, just a note']
   ];
   const answers = [];
   const title = panel.querySelector('h3');
