@@ -148,7 +148,7 @@ function direct({ scene, cam, weak }) {
     else nimmi.look(pointer.lx * 0.55, -pointer.ly * 0.55);
   }
 
-  loop((now, dt) => {
+  loop((now, dt, seconds) => {
     if (stage.failed) return false;
     try {
       const t = now / 1000;
@@ -160,7 +160,7 @@ function direct({ scene, cam, weak }) {
       nimmi.update(t, dt);
       showJob(job, follow(12, dt), t);
       placeCamera(t);
-      stage.render(dt);
+      stage.render(seconds);
       if (!root.classList.contains('scene-live')) openRoom();
     } catch (error) {
       console.warn('The 3D room stopped; using a still view.', error);

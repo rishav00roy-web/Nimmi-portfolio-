@@ -521,15 +521,6 @@ dd {
   margin-top: 16px;
   overflow: visible;
 }
-.pets a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--pine);
-  font-weight: 700;
-  text-underline-offset: 4px;
-}
-
 .contact {
   display: flex;
   align-items: center;
@@ -574,14 +565,12 @@ dd {
   margin-bottom: 12px;
   font-size: clamp(26px, 2.6vw, 40px);
 }
-.choices,
-.socials {
+.choices {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
-#enquiry button,
-.socials a {
+#enquiry button {
   min-height: 44px;
   padding: 7px 12px;
   border: 1px solid #5b2f8777;
@@ -603,44 +592,160 @@ dd {
   border: none;
   text-decoration: underline;
 }
-.socials a {
+/* Contact icons, from byrishav.online: four outlined layers that tilt and fan out, with a profile card above. */
+.social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  margin-block: 6px;
+}
+.social li {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  background: var(--paper);
+  z-index: 0;
 }
-.socials a:is(:hover, :focus-visible) {
-  background: var(--plum);
-  box-shadow: 0 4px var(--plum-edge), 0 8px #9167be, 0 12px #b99adc;
-  color: white;
+.social li:is(:hover, :focus-within) {
+  z-index: 5;
 }
-.socials [aria-label='Instagram']:is(:hover, :focus-visible) {
-  background: var(--berry);
-  box-shadow: 0 4px #602043, 0 8px #dd8c97, 0 12px var(--peach);
+.social a {
+  display: block;
+  width: 55px;
+  height: 55px;
+  color: var(--plum-edge);
 }
-.socials svg {
-  width: 23px;
-  height: 23px;
+.layers {
+  display: block;
+  position: relative;
+  height: 100%;
+  transition: transform 0.3s var(--out);
+}
+.layers > * {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 0.3s var(--out),
+    opacity 0.3s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.layers i {
+  border: 1px solid #5b2f8777;
+  border-radius: 8px;
+  background: rgb(247 241 254 / 0.8);
+}
+.layers svg {
+  width: 100%;
+  height: 100%;
+  padding: calc(50% - 12px);
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.socials span {
+.card {
   position: absolute;
-  bottom: calc(100% + 14px);
-  padding: 6px 12px;
-  border-radius: 6px;
-  background: var(--ink);
-  color: white;
-  font-size: 15px;
+  bottom: calc(100% + 30px);
+  left: 50%;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 0 10px;
+  width: min(288px, calc(100vw - 24px));
+  padding: 14px;
+  border: 1px solid #5b2f8744;
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: 0 12px 26px rgb(59 28 90 / 0.2);
+  font-size: 16px;
+  line-height: 1.35;
+  opacity: 0;
   visibility: hidden;
+  transform: translate(calc(-50% + var(--shift, 0px)), 6px) scale(0.97);
+  transform-origin: bottom;
+  transition:
+    opacity 0.18s ease,
+    transform 0.2s var(--out),
+    visibility 0.2s;
+  pointer-events: none;
 }
-.socials a:is(:hover, :focus-visible) span {
+.card::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: calc(50% - var(--shift, 0px));
+  width: 9px;
+  height: 9px;
+  border: solid #5b2f8744;
+  border-width: 0 1px 1px 0;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+.badge {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+}
+.card :is(span, p) {
+  color: var(--soft);
+}
+.card p {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+}
+.social a:focus-visible + .card {
+  opacity: 1;
   visibility: visible;
+  transform: translate(calc(-50% + var(--shift, 0px)), 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .social li:hover .card {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(calc(-50% + var(--shift, 0px)), 0);
+  }
+  .social a:is(:hover, :focus-visible) {
+    & .layers {
+      transform: rotate(-35deg) skew(20deg);
+    }
+    & i {
+      border-color: var(--accent);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    & i:nth-child(1) {
+      opacity: 0.2;
+    }
+    & i:nth-child(2) {
+      opacity: 0.4;
+      transform: translate(5px, -5px);
+    }
+    & i:nth-child(3) {
+      opacity: 0.6;
+      transform: translate(10px, -10px);
+    }
+    & i:nth-child(4) {
+      opacity: 0.95;
+      transform: translate(15px, -15px);
+    }
+    & svg {
+      color: var(--accent);
+      transform: translate(15px, -15px);
+    }
+  }
+}
+/* touch has no hover, so a press lights the icon instead */
+.social a:active i {
+  border-color: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+@media (hover: none), (max-width: 620px) {
+  .card {
+    display: none;
+  }
 }
 
 /* ---------- still view: no 3D, so the page becomes a centred column with a timeline ---------- */
@@ -862,7 +967,7 @@ html:not(.scene-live) {
     border-radius: 20px;
   }
   .scene-live .scene-poster {
-    position: absolute;
+    display: none; /* fading it here would drag it across the words */
   }
   html:not(.scene-live) {
     & .hero {
@@ -964,12 +1069,6 @@ html:not(.scene-live) {
     transform: none;
     transition: transform 0.65s var(--out), border-color 0.25s ease;
   }
-  .socials a {
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-  .socials a:is(:hover, :focus-visible) {
-    transform: translateY(-8px);
-  }
   .pets svg > use {
     transition: translate 0.25s var(--out);
   }
@@ -986,5 +1085,8 @@ html:not(.scene-live) {
   .bar .mark,
   #view {
     transition: none;
+  }
+  .social a:is(:hover, :focus-visible) :is(.layers, i, svg) {
+    transform: none !important; /* the fan-out rules are more specific */
   }
 }

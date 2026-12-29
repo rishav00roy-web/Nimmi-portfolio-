@@ -62,6 +62,18 @@
       observer.observe(el);
     });
   }
+  // Slide each contact card sideways when it would hang off the screen.
+  document.querySelectorAll('.social li').forEach(item => {
+    const card = item.querySelector('.card');
+    const settle = () => {
+      const icon = item.getBoundingClientRect();
+      const left = icon.left + icon.width / 2 - card.offsetWidth / 2;
+      const spare = root.clientWidth - 12 - card.offsetWidth;
+      item.style.setProperty('--shift', Math.max(12, Math.min(left, spare)) - left + 'px');
+    };
+    item.addEventListener('pointerenter', settle);
+    item.addEventListener('focusin', settle);
+  });
   const copy = document.querySelector('#copy');
   const status = document.querySelector('#copy-status');
   if (copy && navigator.clipboard?.writeText) {
