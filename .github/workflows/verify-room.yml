@@ -1,4 +1,4 @@
-name: Check 3D companions
+name: Verify deployed 3D companions
 on:
   push:
     branches: [qa/verify-3d-rendering]
@@ -21,7 +21,6 @@ jobs:
         env:
           DEVICE: ${{ matrix.device }}
         run: |
-          python3 -m http.server 8080 --bind 127.0.0.1 &
           node <<'JS'
           const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
           (async()=>{
@@ -34,8 +33,12 @@ jobs:
               const expected=require('fs').readFileSync('js/home.js','utf8');
               
               const script=p.waitForResponse(r=>r.url().endsWith('/js/home.js'));
-              await p.goto('http://127.0.0.1:8080/',{waitUntil:'load'});
+              await p.goto('https://nimmi-pawar.vercel.app/',{waitUntil:'load'});
               assert.ok((await (await script).text())===expected,'camera script differs from tested commit');
+              for(const path of ['js/interface.js','css/style.css','js/pets.js']){
+                const response=await p.request.get('https://nimmi-pawar.vercel.app/'+path);
+                assert.ok(await response.text()===require('fs').readFileSync(path,'utf8'),path+' differs from tested code');
+              }
               await p.waitForSelector('html.scene-live',{state:'attached',timeout:45000});
               await p.waitForTimeout(1200);
               const sample=async(label)=>{
@@ -144,7 +147,9 @@ jobs:
               const href=await p.locator('.choices a').getAttribute('href');
               assert(href.startsWith('mailto:nimmipawar01@gmail.com?')&&decodeURIComponent(href).includes('A résumé'));
               await check();await p.getByText('Start over',{exact:true}).click();await p.locator('#enquiry').scrollIntoViewIfNeeded();
-              await p.screenshot({path:'enquiry.png'});console.log('CONTACT OK');
+              await p.screenshot({path:'enquiry.png'});
+              const preview=await p.locator('.contact .copy').screenshot({type:'jpeg',quality:50});
+              console.log('PREVIEW',preview.toString('base64'));console.log('CONTACT OK');
             }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exitCode=1})
           JS
