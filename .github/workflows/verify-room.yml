@@ -1,0 +1,61 @@
+name: Verify live 3D room
+on:
+  push:
+    branches: [qa/verify-3d-rendering]
+permissions: {}
+jobs:
+  webgl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, mobile]
+    steps:
+      - run: npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Render the live room in Chromium
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
+          (async()=>{
+            const mobile=process.env.DEVICE==='mobile';
+            const browser=await chromium.launch({channel:'chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            try {
+              const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:900},isMobile:mobile,hasTouch:mobile,reducedMotion:'no-preference'});
+              p.on('pageerror',e=>console.error(e.message));
+              p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,300))});
+              await p.goto('https://nimmi-pawar.vercel.app/',{waitUntil:'load'});
+              await p.waitForSelector('html.scene-live',{state:'attached',timeout:45000});
+              await p.waitForTimeout(1200);
+              const sample=async(label)=>{
+                const result=await p.evaluate(async()=>{
+                  const c=document.querySelector('#view'), gl=c.getContext('webgl2');
+                  const buf=document.createElement('canvas');buf.width=320;buf.height=Math.round(320*innerHeight/innerWidth);
+                  const ctx=buf.getContext('2d');
+                  const frame=()=>new Promise(res=>requestAnimationFrame(()=>{ctx.drawImage(c,0,0,buf.width,buf.height);res(ctx.getImageData(0,0,buf.width,buf.height).data)}));
+                  const a=await frame(); await new Promise(r=>setTimeout(r,600)); const b=await frame();let changed=0;
+                  for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>35)changed++;
+                  return {live:document.documentElement.classList.contains('scene-live'),lost:gl.isContextLost(),canvas:[c.width,c.height],poster:getComputedStyle(document.querySelector('.scene-poster')).visibility,changed,job:document.querySelector('.is-current')?.dataset.job,photo:buf.toDataURL('image/jpeg',.65).split(',')[1]};
+                });
+                const {photo,...summary}=result;console.log('RESULT',label,JSON.stringify(summary));console.log('FRAME',label,photo);
+                await p.screenshot({path:label+'.png'});
+                assert(result.live&&!result.lost&&result.poster==='hidden'&&result.changed>0);
+                if(label!=='hero'&&label!=='contact')assert.equal(result.job,label);
+              };
+              await sample('hero');
+              for(const name of ['chart','headset','bars','shield','hospital']){
+                await p.locator('[data-job="'+name+'"] .copy').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}));
+                await p.waitForTimeout(2000); await sample(name);
+              }
+              await p.locator('#contact').evaluate(e=>e.scrollIntoView({behavior:'instant'}));await p.waitForTimeout(1800);await sample('contact');
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1})
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: room-${{ matrix.device }}
+          path: '*.png'
+          retention-days: 3
