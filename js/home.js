@@ -17,6 +17,8 @@ const VIEWS = [
   { from: [-22, 52, 112], at: [0, 45, 4], fov: 30, sx: 0.24, sy: 0.26, pull: 1.75 },
   { from: [34, 46, 196], at: [10, 33, 10], fov: 35, sx: 0.17, sy: 0.26, pull: 1.55 },
 ];
+// The About section shows the rug and the desk together on wide screens.
+const ROOM_VIEW = { from: [12, 55, 187], at: [14, 30, 4], fov: 32, sx: .17 };
 const STAND = [24, 0, 60];
 const SEAT = [0, 0, 3];
 
@@ -76,7 +78,8 @@ function direct({ scene, cam, weak }) {
   function placeCamera(t) {
     const i = Math.min(2, Math.floor(where));
     const k = ease(clamp(where - i));
-    const [a, b] = [VIEWS[i], VIEWS[i + 1]];
+    const view = index => index === 2 && !stage.tall ? ROOM_VIEW : VIEWS[index];
+    const a = view(i), b = view(i + 1);
     const num = (key) => mix(a[key], b[key], k);
     from.set(...a.from).lerp(v.set(...b.from), k);
     at.set(...a.at).lerp(v.set(...b.at), k);
