@@ -85,9 +85,10 @@ jobs:
               console.log('PAGE',shot.toString('base64'));
               assert.equal(before.length,5);
               for(const pet of before)assert(pet.x>0&&pet.x<width&&pet.y>0&&pet.y<height);
-              const target=before[3];
+              const target=(await readPets())[3];
               if(mobile)await p.touchscreen.tap(target.x,target.y);else await p.mouse.click(target.x,target.y);
-              await p.waitForTimeout(420);
+              await p.waitForTimeout(320);
+              await p.waitForFunction(()=>window.room.getObjectByName('dog-3').children[1].rotation.x<-.21,undefined,{timeout:1400});
               const after=await readPets();
               console.log('RESPONSE',JSON.stringify(after));
               assert(after.every((pet,i)=>pet.w!==before[i].w&&pet.h!==before[i].h));
