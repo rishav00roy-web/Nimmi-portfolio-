@@ -370,3 +370,162 @@ dd {
     transition: none;
   }
 }
+
+
+/* Keep the consulting room and editorial look, even on browsers without WebGL. */
+body { isolation: isolate; }
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+section { scroll-margin-top: 72px; }
+.reading-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 12;
+  background: var(--plum);
+  transform: scaleX(var(--read-progress, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+.bar.on {
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgb(91 47 135 / 0.13);
+}
+.bar nav a { position: relative; }
+.hero .role {
+  margin-top: -9px;
+  font-weight: 700;
+  font-size: clamp(14px, 1.02vw, 18px);
+  line-height: 1.45;
+  color: var(--soft);
+}
+.role span { color: var(--plum); padding-inline: 3px; }
+.hero .copy { position: relative; z-index: 1; }
+.scene-poster {
+  position: absolute;
+  right: var(--gut);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(46vw, 72vh);
+  aspect-ratio: 600 / 630;
+  border: 5px solid rgb(255 255 255 / 0.84);
+  border-radius: 26px;
+  background: #d7c4ef url('../img/share.jpg') no-repeat right center / 200% 100%;
+  box-shadow: 0 8px 0 #b9a0d6, 0 26px 60px rgb(59 28 90 / 0.12);
+  pointer-events: none;
+}
+.scene-live .scene-poster { display: none; }
+html:not(.scene-live) .wash {
+  background: radial-gradient(ellipse at 80% 22%, #f4eafc 0, transparent 56%);
+}
+html:not(.scene-live) .hero {
+  align-items: center;
+  padding-block: 100px 60px;
+  min-height: 100svh;
+}
+html:not(.scene-live) .work,
+html:not(.scene-live) .about,
+html:not(.scene-live) .contact {
+  max-width: 1040px;
+  margin-inline: auto;
+}
+html:not(.scene-live) .work > h2 { padding: 55px 0 30px; }
+html:not(.scene-live) .job,
+html:not(.scene-live) .work > h2 + .job {
+  position: relative;
+  display: block;
+  min-height: 0;
+  margin-left: 10px;
+  border-left: 1px solid #b9a0d6;
+  padding: 22px 0 46px 30px;
+}
+html:not(.scene-live) .job:last-child { padding-bottom: 22px; }
+html:not(.scene-live) .job::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 31px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--plum);
+}
+html:not(.scene-live) .job.is-current::before {
+  background: var(--plum);
+  box-shadow: 0 0 0 4px rgb(91 47 135 / 0.13);
+}
+html:not(.scene-live) .work .copy,
+html:not(.scene-live) .about .copy,
+html:not(.scene-live) .contact .copy { width: 100%; max-width: 750px; }
+html:not(.scene-live) .about { padding-block: 78px 64px; }
+html:not(.scene-live) .about h3 { margin-top: 28px; }
+html:not(.scene-live) .about dl {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 32px;
+  width: 100%;
+}
+html:not(.scene-live) .contact { min-height: 0; padding-block: 56px 100px; }
+.scene-live .job { min-height: 84svh; }
+.scene-live .work > h2 + .job { min-height: 68svh; }
+.scene-live .work > h2 { padding-top: 17vh; }
+.job .copy { border-left: 2px solid transparent; }
+.job.is-current .copy { border-left-color: var(--plum); padding-left: 14px; }
+html:not(.scene-live) .job.is-current .copy { border-color: transparent; padding-left: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .job .copy { transition: border-color .3s, padding-left .3s; }
+  .arrived { animation: arrive .65s var(--out) both; }
+  .hero .copy { animation: arrive .8s var(--out) both; }
+  @keyframes arrive {
+    from { opacity: .4; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 95/100) {
+  .scene-live .work > h2 { padding-top: 57svh; }
+  .scene-live .work > h2 + .job { min-height: 0; }
+  .scene-live .job { min-height: 87svh; }
+  .bar nav { gap: clamp(8px, 3vw, 20px); }
+  .bar nav a { font-size: clamp(14px, 3.2vw, 17px); }
+  html:not(.scene-live) .hero {
+    display: grid;
+    align-content: start;
+    gap: 24px;
+    padding-block: 82px 32px;
+    min-height: 0;
+  }
+  .scene-poster {
+    position: relative;
+    inset: auto;
+    transform: none;
+    width: min(100%, 270px, 36vh);
+    aspect-ratio: 600 / 630;
+    justify-self: center;
+    border-radius: 20px;
+  }
+  html:not(.scene-live) .hero h1 { font-size: clamp(66px, 19vw, 130px); }
+  html:not(.scene-live) .job .copy,
+  html:not(.scene-live) .about .copy,
+  html:not(.scene-live) .contact .copy { background: transparent; padding: 0; border-radius: 0; }
+  html:not(.scene-live) .job,
+  html:not(.scene-live) .work > h2 + .job { padding-left: 22px; padding-bottom: 32px; }
+  html:not(.scene-live) .about dl { grid-template-columns: 1fr; }
+  .scene-live .job.is-current .copy { padding-left: 22px; }
+  .key { padding-inline: 17px; min-height: 48px; }
+  .acts { gap: 10px; }
+}
+@media (max-width: 420px) {
+  .bar .mark { font-size: 20px; }
+  .bar nav { gap: 12px; }
+  .bar { padding-inline: 16px; }
+  .bar.on .mark { max-width: 74px; line-height: .93; }
+}
+@media (max-width: 350px) { .bar .mark { display: none; } }
