@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: 03275a955081d6a57fb9455abb369b05ef457db4
+          ref: c23c4f820e84c52274154a21733ebd28c757ee3b
       - run: npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
       - name: Render the live room in Chromium
         env:
@@ -55,7 +55,7 @@ jobs:
                 const {photo,...summary}=result;console.log('RESULT',label,JSON.stringify(summary));console.log('FRAME',label,photo);
                 await p.screenshot({path:label+'.png'});
                 assert(result.live&&!result.lost&&result.poster==='hidden'&&result.changed>0);
-                if(label!=='hero'&&label!=='contact')assert.equal(result.job,label);
+                if(label!=='hero'&&label!=='contact'&&label!=='about')assert.equal(result.job,label);
               };
               await sample('hero');
               await p.evaluate(()=>{
@@ -142,6 +142,9 @@ jobs:
                   }
                 }
               }
+              await p.locator('#about').evaluate(e=>e.scrollIntoView({behavior:'instant'}));
+              await p.waitForTimeout(1900);
+              await sample('about');
               const pets=p.locator('.pets');
               await pets.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
               await p.waitForTimeout(800);
