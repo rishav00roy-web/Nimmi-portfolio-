@@ -607,3 +607,32 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-o
   .scene-live .contact { padding-top:52svh; }
   #enquiry { padding:12px; }
 }
+
+/* Pick up the pets' warm coats and cool collars against the lavender wall. */
+:root {
+  --peach: #ffdeca;
+  --mint: #c9ece1;
+  --pine: #19564e;
+  --berry: #812e55;
+}
+.hero .role, .pets a { color: var(--pine); }
+.role span, .pets h3 { color: var(--berry); }
+.key.light { background: var(--peach); box-shadow: 0 var(--drop) 0 #b97565; }
+.portrait { box-shadow: 6px 6px var(--peach); }
+.grad { box-shadow: 6px 6px var(--mint); }
+.job:nth-of-type(even) { --plum: var(--pine); }
+.job:nth-of-type(3) { --plum: var(--berry); }
+#enquiry progress { accent-color: var(--berry); }
+#enquiry button:is(:hover,:focus-visible) { background: var(--mint); }
+.socials > [aria-label="Instagram"]:is(:hover,:focus-visible) {
+  background: var(--berry);
+  box-shadow: 0 4px #602043, 0 8px #dd8c97, 0 12px var(--peach);
+}
+.pets { width: 100%; max-width: 28rem; }
+.pets p { margin-top: 12px; }
+.pets svg { display: block; width: 100%; margin-top: 16px; overflow: visible; }
+.pets a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-underline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pets svg > use { transition: translate .25s var(--out); }
+  .pets svg > use:hover { translate: 0 -2px; }
+}
