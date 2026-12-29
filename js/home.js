@@ -115,9 +115,16 @@ function direct({ scene, cam, weak }) {
     cam.setViewOffset(W, H, tall ? mix(-.045, .09, gathering) * W : -num('sx') * W, tall ? num('sy') * H : 0, W, H);
   }
 
+  let answered; // the last answer in the note game she has reacted to
   let sat = 0; // 0 standing, 1 seated
   function placeNimmi(t, dt, job) {
     // Scrolling starts the hop, time finishes it, so she never hangs in the air when the page stops.
+    const { reaction } = reading;
+    const reacting = reaction && t - reaction.at < 1.6;
+    if (reaction !== answered) {
+      answered = reaction;
+      if (reaction.kind === 'cheer') hopAt = reaction.at;
+    }
     const seated = where > 0.5 && where < 2.5;
     sat = clamp(sat + (seated ? dt : -dt) / 0.7);
     const inAir = sat > 0 && sat < 1;
@@ -127,6 +134,7 @@ function direct({ scene, cam, weak }) {
     else {
       if (!landed) nimmi.land();
       if (sat === 0) nimmi.pose = waving || t % 12 < 2.4 ? 'wave' : 'stand';
+      else if (reacting) nimmi.pose = reaction.kind;
       else nimmi.pose = where < 1.5 && !job ? 'type' : 'listen';
     }
     landed = !inAir;
@@ -136,7 +144,7 @@ function direct({ scene, cam, weak }) {
       if (sat === 0) nimmi.pose = 'jump';
       landed = false;
     }
-    if (sat === 1 && job) nimmi.look(0.62, -0.5);
+    if (sat === 1 && job && !reacting) nimmi.look(0.62, -0.5);
     else nimmi.look(pointer.lx * 0.55, -pointer.ly * 0.55);
   }
 

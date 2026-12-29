@@ -367,6 +367,110 @@ section {
   margin-top: 8px;
 }
 
+.job .try {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--plum);
+  font-weight: 700;
+}
+
+/* the note game: a conversation, the draft written from it, and what you found */
+.review {
+  padding-block: 12vh;
+}
+.review .copy {
+  width: min(100%, clamp(340px, 41vw, 760px));
+}
+.review h2 {
+  font-size: clamp(40px, 4vw, 76px);
+}
+.review h3 {
+  margin-bottom: 8px;
+  font: 700 17px/1.4 'Supreme', system-ui, sans-serif;
+}
+.visit,
+.draft {
+  width: 100%;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.visit dl {
+  gap: 4px;
+}
+.visit dl > div {
+  display: grid;
+  grid-template-columns: 4.4em 1fr;
+}
+.visit dd {
+  color: var(--ink);
+}
+.draft {
+  padding: 14px;
+  border: 1px solid #5b2f8744;
+  border-radius: 12px;
+  background: var(--paper);
+}
+.draft li + li {
+  border-top: 1px solid #5b2f8726;
+}
+.draft button {
+  display: grid;
+  grid-template-columns: 6em 1fr;
+  align-items: baseline;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.draft button:hover {
+  background: #5b2f8714;
+}
+.draft .fine {
+  color: var(--soft);
+}
+.draft .fixed {
+  background: var(--mint);
+}
+.draft del {
+  color: var(--berry);
+}
+.draft ins {
+  color: var(--pine);
+  font-weight: 700;
+  text-decoration: none;
+}
+.verdict {
+  display: grid;
+  justify-items: start;
+  width: 100%;
+}
+.verdict .found {
+  font-weight: 700;
+}
+.verdict .why {
+  scroll-margin-block: 88px 20px;
+  min-height: 3.1em; /* room for two lines, so the page does not jump */
+}
+.verdict button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--plum);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
 .about {
   padding-block: 18vh 20vh;
 }
@@ -548,11 +652,11 @@ html:not(.scene-live) {
     align-items: center;
     padding-block: 100px 60px;
   }
-  & :is(.work, .about, .contact) {
+  & :is(.work, .review, .about, .contact) {
     max-width: 1040px;
     margin-inline: auto;
   }
-  & :is(.work, .about, .contact) .copy {
+  & :is(.work, .review, .about, .contact) .copy {
     width: 100%;
     max-width: 750px;
   }
@@ -588,6 +692,9 @@ html:not(.scene-live) {
   & .job .copy {
     padding-left: 0;
     border-left: 0;
+  }
+  & .review {
+    padding-block: 56px 0;
   }
   & .about {
     padding-block: 78px 64px;
@@ -667,7 +774,7 @@ html:not(.scene-live) {
   .intro {
     font-size: clamp(17px, 4.5vw, 20px);
   }
-  :is(.about, .contact) h2 {
+  :is(.review, .about, .contact) h2 {
     font-size: clamp(34px, 10vw, 56px);
   }
   .job h3 {
@@ -679,9 +786,19 @@ html:not(.scene-live) {
   #enquiry {
     padding: 12px;
   }
+  .draft {
+    padding: 12px 8px;
+  }
+  .draft h3 {
+    padding-left: 6px;
+  }
+  .draft button {
+    grid-template-columns: 5.5em 1fr;
+    padding-inline: 6px;
+  }
 
   .scene-live {
-    & :is(.job, .about, .contact) .copy {
+    & :is(.job, .review, .about, .contact) .copy {
       padding: 24px 22px 28px;
       border-radius: 18px;
       background: var(--paper);
@@ -721,6 +838,9 @@ html:not(.scene-live) {
       border-left-color: transparent;
       border-radius: 0 0 18px 18px;
       transform: none;
+    }
+    & .review {
+      padding-block: 54svh 5vh;
     }
     & .about {
       padding-block: 62vh 20vh;

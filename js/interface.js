@@ -57,7 +57,7 @@
         observer.unobserve(entry.target);
       });
     }, { rootMargin: '0px 0px -6% 0px' });
-    document.querySelectorAll('.job .copy, .about .copy, .contact .copy').forEach(el => {
+    document.querySelectorAll('.job .copy, .review .copy, .about .copy, .contact .copy').forEach(el => {
       el.classList.add('arriving');
       observer.observe(el);
     });

@@ -76,6 +76,7 @@
             <p class="where">OnPoint, Senior Associate</p>
             <p class="when">September 2024 to present</p>
             <p class="what">I record the patient’s history, exam findings and treatment plan as the visit unfolds. I check AI drafts against clinical guidelines and help with coding and order entry.</p>
+            <a class="try" href="#review" hidden>Try checking a draft yourself</a>
           </div>
         </article>
         <article class="job" data-job="headset">
@@ -110,6 +111,43 @@
             <p class="what">I assisted with caesarean sections, hysterectomies and other surgeries. I also presented cases on daily rounds and responded to emergency calls.</p>
           </div>
         </article>
+      </section>
+
+      <!-- A small game: three lines of the note do not match the conversation. js/review.js runs it. -->
+      <section class="review" id="review" data-job="chart" hidden>
+        <div class="copy">
+          <h2>Spot what the AI missed</h2>
+          <p>Three lines in this AI draft don’t match the conversation. Tap the ones you’d correct.</p>
+          <div class="visit">
+            <h3>What was said</h3>
+            <dl>
+              <div><dt>Doctor</dt><dd>What brings you in?</dd></div>
+              <div><dt>Patient</dt><dd>My left knee. It’s been sore for two weeks, since I slipped on the stairs.</dd></div>
+              <div><dt>Doctor</dt><dd>Does it lock or give way?</dd></div>
+              <div><dt>Patient</dt><dd>No, it just hurts going downstairs.</dd></div>
+              <div><dt>Doctor</dt><dd>Any medicines or allergies?</dd></div>
+              <div><dt>Patient</dt><dd>Ibuprofen once a day. Penicillin gives me a rash.</dd></div>
+              <div><dt>Doctor</dt><dd>There’s mild swelling, but it bends fully. Rest it, ice it, and see me in two weeks. Come sooner if it locks or gives way.</dd></div>
+            </dl>
+          </div>
+          <div class="draft">
+            <h3>What the AI wrote</h3>
+            <ul>
+              <li><button type="button" data-why="It’s the left knee. A wrong side can be copied into every later note."><b>Complaint</b> <span><span data-fix="Left">Right</span> knee pain for two weeks after a slip on the stairs.</span></button></li>
+              <li><button type="button" data-why="This line is right. It hurts going downstairs, and the patient said no to locking or giving way."><b>Symptoms</b> <span>Worse going downstairs. No locking or giving way.</span></button></li>
+              <li><button type="button" data-why="This line is right. The patient takes ibuprofen once a day."><b>Medicines</b> <span>Ibuprofen once a day.</span></button></li>
+              <li><button type="button" data-why="The patient gets a rash from penicillin. Whoever prescribes next needs to know."><b>Allergies</b> <span><span data-fix="Penicillin (rash).">None known.</span></span></button></li>
+              <li><button type="button" data-why="This line is right. The doctor found mild swelling and a full bend."><b>Exam</b> <span>Mild swelling. Bends fully.</span></button></li>
+              <li><button type="button" data-why="The doctor said two weeks. Two months would delay the check-up."><b>Plan</b> <span>Rest and ice. Return in <span data-fix="two weeks">two months</span>, or sooner if it locks or gives way.</span></button></li>
+            </ul>
+          </div>
+          <div class="verdict">
+            <p class="found">0 of 3 found</p>
+            <p class="why" role="status"></p>
+            <button type="button">Show me the answers</button>
+          </div>
+          <p class="when">This visit is made up. No real patient details are used.</p>
+        </div>
       </section>
 
       <section class="about" id="about" data-scene>
@@ -207,6 +245,7 @@
         </div>
       </section>
     </main>
+    <script defer src="js/review.js"></script>
     <script defer src="js/interface.js"></script>
     <script defer src="vendor/three.min.js"></script>
     <script type="module" src="js/home.js"></script>

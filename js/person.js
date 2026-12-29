@@ -47,6 +47,8 @@ const STAND = {
 const SIT = { ...STAND, y0: SEAT, legR: [-1.5, 0.1, 0], legL: [-1.5, -0.1, 0] };
 const POSES = {
   type: { ...SIT, spine: [0.06, 0, 0], head: [0.04, 0, 0], armR: [-1.22, 0, 0.16], armL: [-1.22, 0, -0.16] },
+  cheer: { ...SIT, spine: [-0.04, 0, 0], head: [-0.08, 0, 0.06], armR: [-0.4, 0, -2.3], armL: [-0.4, 0, 2.3] },
+  doubt: { ...SIT, head: [0.04, 0, 0.1], armR: [-1.12, 0, 0.2], armL: [-1.12, 0, -0.2] },
   listen: { ...SIT, head: [0, 0, 0.03], armR: [-1.12, 0, 0.2], armL: [-1.12, 0, -0.2] },
   stand: STAND,
   wave: { ...STAND, spine: [0, 0, 0.04], head: [-0.03, 0, 0.09], armR: [0.55, 0, -2.25], armL: [0, 0, 0.16] },
@@ -61,7 +63,7 @@ const POSES = {
     legL: [0.45, 0, 0],
   },
 };
-const HAPPY = new Set(['wave', 'jump']);
+const HAPPY = new Set(['wave', 'jump', 'cheer']);
 const JOINTS = Object.keys(STAND).filter((name) => name !== 'y0');
 
 /**
@@ -123,6 +125,11 @@ export function createPerson(parts, beat = 0) {
     if (pose === 'wave') {
       extra.armR[2] = Math.sin(t * 8) * 0.34;
       extra.head[2] = Math.sin(t * 2) * 0.03;
+    } else if (pose === 'cheer') {
+      extra.armR[2] = Math.sin(t * 11) * 0.18;
+      extra.armL[2] = -extra.armR[2];
+    } else if (pose === 'doubt') {
+      extra.head[1] = Math.sin(t * 8) * 0.2; // a small "not that one"
     } else if (pose === 'listen') {
       extra.head = [Math.sin(t * 0.8) * 0.02, Math.sin(t * 0.5) * 0.06, 0];
     }
