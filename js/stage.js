@@ -48,7 +48,10 @@ function simplify(scene) {
 }
 
 /** Without WebGL the page falls back to plain pictures. */
-export const goFlat = () => root.classList.add('flat3', 'lit');
+export function goFlat() {
+  root.classList.remove('scene-live', 'lit');
+  root.classList.add('flat3');
+}
 
 export function createStage({ shadows = true, fov = 32 } = {}) {
   const canvas = $('#view');
@@ -65,14 +68,15 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
   gl.shadowMap.type = T.PCFSoftShadowMap;
   gl.toneMapping = T.NeutralToneMapping;
   gl.toneMappingExposure = 1.05;
-  canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
-    goFlat();
-  });
-
   const scene = new T.Scene();
   const cam = new T.PerspectiveCamera(fov, 1, 1, 900);
-  const stage = { gl, scene, cam, weak, W: 1, H: 1, tall: false };
+  const stage = { gl, scene, cam, weak, W: 1, H: 1, tall: false, failed: false };
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    stage.failed = true;
+    removeEventListener('resize', stage.resize);
+    goFlat();
+  });
 
   let ratio = weak ? 0.75 : Math.min(devicePixelRatio || 1, 2);
   let average = 1 / 60; // seconds per frame, smoothed
@@ -83,6 +87,7 @@ export function createStage({ shadows = true, fov = 32 } = {}) {
   stage.resize = () => {
     const w = root.clientWidth;
     const h = canvas.clientHeight;
+    if (stage.failed || !w || !h) return;
     if (w === stage.W && h === stage.H && drawnAt === ratio) return;
     Object.assign(stage, { W: w, H: h, tall: w / h < 0.95 });
     drawnAt = ratio;
@@ -131,9 +136,10 @@ export const fontsReady = (display) =>
 export function loop(draw) {
   let last = 0;
   requestAnimationFrame(function frame(now) {
-    requestAnimationFrame(frame);
     const seconds = (now - last) / 1000 || 0.016;
     last = now;
-    if (!document.hidden) draw(now, Math.min(0.05, seconds), seconds);
+    if (!document.hidden && draw(now, Math.min(0.05, seconds), seconds) === false) return;
+    requestAnimationFrame(frame);
   });
 }
+
